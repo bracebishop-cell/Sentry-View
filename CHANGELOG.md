@@ -1,5 +1,9 @@
 # Changelog
 
+## [6.0.2](releases/v6.0.2.md)
+
+Moved the sidebar menu to the top left and made its touch target larger.
+
 ## [6.0.1](releases/v6.0.1.md)
 
 Added theme-aware brand assets, a matching sidebar icon and release checks for the packaged images.

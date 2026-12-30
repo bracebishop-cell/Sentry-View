@@ -13,7 +13,7 @@
 [![Install via Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=bracebishop-cell&repository=Sentry-View&category=integration)
 [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=bracebishop-cell&repository=Sentry-View&category=integration)
 
-[Quick start](#quick-start) · [Setup guide](docs/setup.md) · [Troubleshooting](docs/troubleshooting.md) · [Release notes](releases/v6.0.1.md)
+[Quick start](#quick-start) · [Setup guide](docs/setup.md) · [Troubleshooting](docs/troubleshooting.md) · [Release notes](releases/v6.0.2.md)
 
 </div>
 
