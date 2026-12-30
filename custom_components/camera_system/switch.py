@@ -20,7 +20,7 @@ class Alerts(WallEntity, SwitchEntity):
             "notify", phone.split(".")[1]
         ):
             raise HomeAssistantError(
-                "Choose an available mobile app action in Camera System settings."
+                "Choose an available mobile app action in Sentry View settings."
             )
         self.rt.update(alerts=True)
 

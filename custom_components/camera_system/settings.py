@@ -4,7 +4,7 @@ import re
 
 DOMAIN = "camera_system"
 PATH = "camera-system"
-VERSION = "5.0.0"
+VERSION = "5.1.0"
 SIGNAL = DOMAIN + "_update"
 
 

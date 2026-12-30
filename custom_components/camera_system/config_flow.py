@@ -22,7 +22,7 @@ class CameraFlow(ConfigFlow, domain=DOMAIN):
                 await self.async_set_unique_id(DOMAIN)
                 self._abort_if_unique_id_configured()
                 return self.async_create_entry(
-                    title="Camera System", data={}, options={"settings": cfg}
+                    title="Sentry View", data={}, options={"settings": cfg}
                 )
         return self.async_show_form(
             step_id="user",

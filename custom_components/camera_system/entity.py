@@ -10,11 +10,22 @@ class WallEntity(Entity):
         self.rt = rt
         self.key = key
         self._attr_unique_id = f"{rt.entry.entry_id}_{key}"
-        self._attr_name = "Camera System " + key.replace("_", " ").title()
+        self.entity_id = (
+            (
+                "switch"
+                if key == "alerts"
+                else "binary_sensor"
+                if key == "mqtt"
+                else "sensor"
+            )
+            + ".camera_system_"
+            + key
+        )
+        self._attr_name = "Sentry View " + key.replace("_", " ").title()
         self._attr_device_info = {
             "identifiers": {(DOMAIN, rt.entry.entry_id)},
-            "name": "Camera System",
-            "manufacturer": "Camera System",
+            "name": "Sentry View",
+            "manufacturer": "Sentry View",
             "model": "Frigate dashboard",
         }
 

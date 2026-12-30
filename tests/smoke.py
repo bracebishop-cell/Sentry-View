@@ -56,6 +56,9 @@ async def run():
             e = r["result"]
             print(e.state, e.runtime_data.ids, flush=True)
             assert len(e.runtime_data.ids) == 5
+            assert e.title == "Sentry View"
+            original_ids = e.runtime_data.ids.copy()
+            h.config_entries.async_update_entry(e, title="Camera System")
             from types import SimpleNamespace
             from homeassistant.core import callback
 
@@ -100,6 +103,7 @@ async def run():
             await rt.apply({**rt.cfg, "still_seconds": 22})
             assert h.states.get(rt.ids["events"]).attributes["revision"] == 1
             assert await h.config_entries.async_reload(e.entry_id)
+            assert e.title == "Sentry View" and e.runtime_data.ids == original_ids
             await h.async_block_till_done()
             assert (
                 e.runtime_data.events == rt.events

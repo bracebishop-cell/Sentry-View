@@ -1,1 +1,21 @@
-{"title":"Camera System","config":{"step":{"user":{"title":"Camera System","description":"Paste the settings JSON to migrate four cameras, or leave blank and choose cameras in the sidebar. Phone alerts start off.","data":{"settings":"Settings JSON (optional)"}}},"error":{"invalid":"Check the settings JSON, four distinct camera entities and Frigate keys."},"abort":{"single_instance_allowed":"Camera System is already configured.","already_configured":"Camera System is already configured."}}}
+{
+  "title": "Sentry View",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sentry View",
+        "description": "Paste the settings JSON to migrate four cameras, or leave blank and choose cameras in the sidebar. Phone alerts start off.",
+        "data": {
+          "settings": "Settings JSON (optional)"
+        }
+      }
+    },
+    "error": {
+      "invalid": "Check the settings JSON, four distinct camera entities and Frigate keys."
+    },
+    "abort": {
+      "single_instance_allowed": "Sentry View is already configured.",
+      "already_configured": "Sentry View is already configured."
+    }
+  }
+}

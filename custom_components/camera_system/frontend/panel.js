@@ -1,4 +1,4 @@
-// Camera System 5.0.0 · Home Assistant
+// Sentry View 5.1.0 · Home Assistant
 // Sidebar integration. Dashboard configuration is stored in the Home Assistant config entry.
 (() => {
 "use strict";
@@ -96,26 +96,26 @@ class CameraWallBase extends HTMLElement{
   if(!document.hidden&&this.rows.length&&now-this.fetched>120000&&!this.busy)this.history();
  }
  render(){
-  this.shadowRoot.innerHTML=`<style>:host{display:block;container-type:inline-size;--mint:#63e6c3;--text:#f4f7fa;--sub:#a1adbf;--line:#273040;--pane:#151c28;color:var(--text);font:14px/1.4 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;color-scheme:dark}
+  this.shadowRoot.innerHTML=`<style>:host{display:block;container-type:inline-size;--accent:#a5b8ff;--text:#f4f7fa;--sub:#a1adbf;--line:#273040;--pane:#151c28;color:var(--text);font:14px/1.4 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 svg{width:19px;height:19px;display:block;flex:none}
 button,select,textarea{font:inherit;color:inherit}
 button{border:0;cursor:pointer;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0;transition:background .16s,color .16s}
 button:hover,select:hover{background-color:#263344;color:white}
-button:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--mint);outline-offset:-3px}
+button:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
 h1,h2,h3,p{margin:0}
-.shell{min-height:calc(100dvh - 56px);background:radial-gradient(ellipse at 13% 0%,#13232c,transparent 41%),#0b1019;padding:clamp(14px,2cqw,34px);color:var(--text)}
+.shell{min-height:calc(100dvh - 56px);background:radial-gradient(ellipse at 13% 0%,#1b2443,transparent 41%),#0b1019;padding:clamp(14px,2cqw,34px);color:var(--text)}
 :host(:fullscreen){overflow:auto;background:#0b1019}
 :host(:fullscreen) .shell{min-height:100dvh}
 .frame{margin:auto;max-width:clamp(1090px,calc(164dvh - 55px),1850px)}
 header,.row,.tools,.bar,.line,.name,.modes,.flag{display:flex;align-items:center}
 header{gap:15px;margin-bottom:22px}
-.mark{background:#163433;color:var(--mint);border-radius:15px;padding:11px;border:1px solid #28534f}
+.mark{background:#163433;color:var(--accent);border-radius:15px;padding:11px;border:1px solid #28534f}
 .mark svg{width:30px;height:30px}
 h1{font-size:clamp(21px,2.3cqw,31px);letter-spacing:-.045em;font-weight:650;line-height:1.15}
 .sub{color:var(--sub);font-size:13px;margin-top:4px;gap:8px}
-.dot{height:7px;width:7px;display:inline-block;background:var(--mint);border-radius:50%;box-shadow:0 0 9px #58edc458;flex:none}
+.dot{height:7px;width:7px;display:inline-block;background:var(--accent);border-radius:50%;box-shadow:0 0 9px #899cff55;flex:none}
 .dot.warn{background:#ffc170;box-shadow:none}
 .clock{margin-left:auto;text-align:right;line-height:1.3;padding:0 21px 0 0;border-right:1px solid var(--line)}
 .time{font-size:22px;letter-spacing:.02em;font-weight:600}
@@ -124,8 +124,8 @@ h1{font-size:clamp(21px,2.3cqw,31px);letter-spacing:-.045em;font-weight:650;line
 .modes,.square,select{border:1px solid var(--line);border-radius:12px;background:var(--pane);color:var(--sub)}
 .modes{padding:4px;gap:3px}
 .modes button{border-radius:8px;height:34px;min-width:81px;font-weight:600;font-size:13px}
-.modes button[aria-pressed=true],.primary{color:#08291f;background:var(--mint)}
-.primary:hover{background:#9affdf;color:#0b302a}
+.modes button[aria-pressed=true],.primary{color:#081735;background:var(--accent)}
+.primary:hover{background:#c7d4ff;color:#101b39}
 .square{width:44px;height:44px}
 .main{display:grid;grid-template-columns:minmax(0,1fr) clamp(275px,23cqw,345px);gap:18px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start}
@@ -163,12 +163,12 @@ h1{font-size:clamp(21px,2.3cqw,31px);letter-spacing:-.045em;font-weight:650;line
 @container(max-width:560px){.grid.focus{gap:5px}.smallFeed .caption{font-size:11px}.smallFeed .open{padding:4px}}
 .nav{display:flex;gap:6px;flex-wrap:wrap}
 .nav button,.filter button{color:var(--sub);border:1px solid var(--line);padding:7px 12px;border-radius:9px;font-size:13px}
-.nav button[aria-pressed=true],.filter button[aria-pressed=true]{background:#173832;color:var(--mint);border-color:#24504c}
+.nav button[aria-pressed=true],.filter button[aria-pressed=true]{background:#24345b;color:var(--accent);border-color:#435883}
 aside{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:17px;background:#121924;overflow:hidden}
 .tabs{display:flex;gap:16px;align-items:center;padding:0 16px;border-bottom:1px solid var(--line)}
 .tabs button{height:52px;font-size:14px;font-weight:600;color:var(--sub);border-bottom:2px solid transparent;gap:7px}
 .tabs button:hover{background:none;color:white}
-.tabs button[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
+.tabs button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
 .tabs svg{height:17px;width:17px}
 .refresh{margin-left:auto;min-width:26px}
 .filter{padding:14px 15px 4px;display:flex;gap:6px}
@@ -189,14 +189,14 @@ aside{display:flex;flex-direction:column;border:1px solid var(--line);border-rad
 .info{padding:22px 10px;color:var(--sub);line-height:1.6}
 footer{padding:14px 1px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 footer button{padding:4px 0;color:#b7c4da}
-footer button:hover{background:none;color:var(--mint)}
+footer button:hover{background:none;color:var(--accent)}
 footer svg{width:16px;height:16px}
 footer span{margin-left:auto}
 dialog{width:min(580px,95vw);border-radius:20px;border:1px solid #374454;background:#121b29;color:var(--text);padding:20px;max-height:88dvh;overflow:auto}
 dialog::backdrop{background:#030913ac;backdrop-filter:blur(5px)}
 dialog p{font-size:13px;color:var(--sub);margin:12px 0}
 fieldset{border:1px solid #354056;border-radius:10px;margin:12px 0;min-width:0;padding:12px}
-legend{color:var(--mint);padding:0 5px}
+legend{color:var(--accent);padding:0 5px}
 select,textarea{display:block;width:100%;padding:9px;font-size:13px;color:var(--text);border-radius:8px}
 textarea{background:#0a1019;font:13px monospace;height:215px;resize:vertical}
 summary{cursor:pointer;padding:9px 0;color:var(--sub);font-size:13px}
@@ -222,9 +222,9 @@ header{margin-bottom:14px}
 .pages,.band{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#435267 transparent}
 .pages{border-bottom:1px solid #2c3946;gap:16px;margin:0 0 13px}
 .pages .chip{border-radius:0;padding:10px 5px 12px;font-size:14px;border:0;border-bottom:2px solid transparent;color:#acbace;background:none}
-.pages .chip[aria-pressed=true]{color:var(--mint);background:none;border-color:var(--mint)}
+.pages .chip[aria-pressed=true]{color:var(--accent);background:none;border-color:var(--accent)}
 .chip,.profiles button{white-space:nowrap;flex-shrink:0;font-size:13px;line-height:1.35;border-radius:10px;padding:8px 12px;background:#192331;color:#c2d0e0;border:1px solid #2a3748;font-weight:550}
-.chip[aria-pressed=true],.profiles button[aria-pressed=true]{background:#153533;border-color:#306963;color:var(--mint)}
+.chip[aria-pressed=true],.profiles button[aria-pressed=true]{background:#202f53;border-color:#495f91;color:var(--accent)}
 .chip:hover,.profiles button:hover{background:#284055;color:white}
 button:disabled{opacity:.49;cursor:default}
 .band{padding-bottom:12px;gap:7px}
@@ -290,14 +290,14 @@ table{width:100%;text-align:left;border-collapse:collapse;white-space:nowrap}
 td,th{border-bottom:1px solid var(--line);padding:12px 15px 12px 0}
 th{color:var(--sub);font-weight:500;font-size:12px}
 .gauge{background:#2a3546;height:6px;border-radius:6px;overflow:hidden;margin:6px 0}
-.gauge i{height:100%;display:block;background:var(--mint)}.gauge i.hot{background:#ff9971}
+.gauge i{height:100%;display:block;background:var(--accent)}.gauge i.hot{background:#ff9971}
 .form details{padding:6px 0 10px;border-bottom:1px solid var(--line)}
 .form input{border-radius:9px;border:1px solid #344256;background:#0f1824;width:100%;display:block;padding:10px;color:var(--text);font-size:14px}
 .form summary{color:var(--text);font-size:14px}.form .action{margin:10px 6px 0 0}.form select{font-size:14px}
 @container(max-width:900px){.split{grid-template-columns:1fr}.profiles{grid-template-columns:repeat(2,minmax(0,1fr))}.pages{gap:10px}.band .chip{flex-grow:0}.profiles button{padding:12px}}
 @container(max-width:520px){.tools2 .chip:last-child{margin-left:0}.panel{padding:12px}.summary2 .last{flex-basis:100%}.pages .chip{font-size:13px}.measures,.profiles{gap:8px}.measure{padding:11px}.head2 h2{width:100%}.heat i{height:17px}.pages{margin-bottom:9px}.gallery{grid-template-columns:1fr}.chip{padding:7px 9px}.summary2 .measure{flex-basis:42%}}
 
-.tile[data-ready=yes] .num:before,.tile[data-ready=no] .num:before{content:"";display:inline-block;width:6px;height:6px;vertical-align:2px;border-radius:100%;margin-right:6px;background:var(--mint)}
+.tile[data-ready=yes] .num:before,.tile[data-ready=no] .num:before{content:"";display:inline-block;width:6px;height:6px;vertical-align:2px;border-radius:100%;margin-right:6px;background:var(--accent)}
 .tile[data-ready=no] .num:before{background:#ff9971}
 @media(prefers-reduced-motion:no-preference){.tile[data-ready=yes] .num:before{animation:breathe 2.25s infinite}}
 .event .demoPic{width:74px;flex-shrink:0}.notice .chip{white-space:normal}.band .chip{max-width:260px;overflow:hidden;text-overflow:ellipsis}
@@ -312,7 +312,7 @@ th{color:var(--sub);font-weight:500;font-size:12px}
 @container(max-width:570px){.band{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}.band .chip{padding:8px 3px;font-size:11px}}
 .feed video{object-fit:contain;background:#060a11}
 .signal{margin-right:auto;font-weight:700;color:#ffe5ba;background:#080e18d9;padding:5px 8px;border-radius:8px;font-size:11px}
-.signal:empty{display:none}.signal[data-live=yes]{color:var(--mint)}
+.signal:empty{display:none}.signal[data-live=yes]{color:var(--accent)}
 .folders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:9px}
 .folders button{white-space:normal;overflow-wrap:anywhere;min-height:46px}
 .profiles{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -328,7 +328,7 @@ th{color:var(--sub);font-weight:500;font-size:12px}
  .tools2,.nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
  .tools2 .chip{font-size:12px;padding:8px}
  .band .chip{min-width:0;white-space:normal;line-height:1.25}
- .tools{gap:5px}.modes button{min-width:68px}.mark{display:none}h1{font-size:21px}
+ .tools{gap:5px}.modes button{min-width:60px}.mark{display:none}h1{font-size:21px}
  .head2,.switchrow,.notice{flex-wrap:wrap}.form select,.form input{max-width:100%;font-size:16px}
  .open{touch-action:pan-y pinch-zoom}.grid.focus .open.zoomed{touch-action:none}
  dialog{width:96vw;max-width:96vw;max-height:90dvh;padding:14px}
@@ -353,7 +353,7 @@ th{color:var(--sub);font-weight:500;font-size:12px}
 .phonePanel p{margin:5px 0 0}.phoneSwitch{min-height:46px;min-width:124px;padding:6px 10px;border-radius:12px;font-size:14px;font-weight:600;gap:10px;color:var(--sub)}
 .phoneSwitch span{display:flex;align-items:center;padding:3px;border-radius:14px;width:46px;height:26px;background:#506079}
 .phoneSwitch span:after{content:"";width:20px;height:20px;border-radius:50%;background:white}
-.phoneSwitch[aria-checked=true]{color:var(--mint)}.phoneSwitch[aria-checked=true] span{background:var(--mint);justify-content:flex-end}
+.phoneSwitch[aria-checked=true]{color:var(--accent)}.phoneSwitch[aria-checked=true] span{background:var(--accent);justify-content:flex-end}
 .phoneSwitch[aria-checked=true] span:after{background:#0b2723}
 @container(max-width:520px){.phoneSwitch{width:100%;justify-content:space-between;background:#192331}}
 /* Keep the active players mounted with a non-zero layout outside Overview. */
@@ -365,41 +365,41 @@ th{color:var(--sub);font-weight:500;font-size:12px}
 .pbDesk button,.pbDesk select,.pbDownload{background:#192534;border:1px solid var(--pbLine);border-radius:10px;min-height:40px;padding:8px 11px;font-weight:550;font-size:13px;color:#d9e4f1;cursor:pointer;line-height:1.25}
 .pbDesk button:not(:disabled):hover,.pbDesk select:hover,.pbDownload:hover{background:#25384c;color:white}
 .pbDesk button:disabled{opacity:.45;cursor:default}
-.pbDesk button[aria-pressed=true],.pbDesk .pbReturn{color:var(--mint);background:#133936;border-color:#347264}
+.pbDesk button[aria-pressed=true],.pbDesk .pbReturn{color:var(--accent);background:#223357;border-color:#435988}
 .pbHead,.pbCams,.pbGroup,.pbProgress,.pbControls,.pbExtra,.pbDay,.pbHeading,.pbExtra label{display:flex;align-items:center;gap:8px}
 .pbHead{margin:0 0 13px;flex-wrap:wrap}.pbHead h2{margin-right:auto}.pbSource{max-width:100%}
 .pbCams{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px}
 .pbCams button{justify-content:flex-start;text-align:left;min-height:48px;overflow-wrap:anywhere}
 .pbCams b{font-size:11px;padding:4px 6px;border-radius:6px;letter-spacing:.05em;background:#101924;color:#a3b6ca}
-.pbCams [aria-pressed=true] b{background:#205349;color:var(--mint)}
+.pbCams [aria-pressed=true] b{background:#205349;color:var(--accent)}
 .pbLayout{display:grid;grid-template-columns:minmax(0,1fr) clamp(344px,29cqw,408px);align-items:start;gap:16px}
 .pbDeck,.pbBrowse{border:1px solid var(--pbLine);border-radius:16px;overflow:hidden;min-width:0;background:var(--pbBg)}
-.pbDeck:focus-visible{outline:2px solid var(--mint)}
+.pbDeck:focus-visible{outline:2px solid var(--accent)}
 .pbStage{position:relative;aspect-ratio:16/9;max-height:65dvh;width:100%;background:#03070d;display:grid;place-items:center}
 .pbMedia,.pbMedia video{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;cursor:pointer}
 .pbCaption{position:absolute;top:12px;left:12px;max-width:94%;background:#060d17d9;color:#e1eff8;border:1px solid #ffffff26;border-radius:7px;font-size:12px;padding:6px 10px;pointer-events:none}
 .pbCaption:empty{display:none}
 .pbStatus{position:relative;padding:12px 15px;max-width:min(90%,420px);border-radius:10px;background:#101927ea;color:#d9e3f2;text-align:center;pointer-events:none;overflow-wrap:anywhere}
-.pbPad{padding:15px 16px 12px}.pbProgress{font-size:12px;gap:12px;color:#b7c7d9}.pbTime{color:var(--mint)}
-.pbDesk input{accent-color:var(--mint);cursor:pointer;margin:0;min-width:0}
-.pbDesk .pbSeek{width:100%;flex:1;height:24px;appearance:none;background:linear-gradient(90deg,var(--mint) var(--elapsed),#3a4d63 var(--elapsed)) center/100% 5px no-repeat}
-.pbSeek::-webkit-slider-thumb{appearance:none;background:var(--mint);height:14px;width:14px;border-radius:50%}
-.pbSeek::-moz-range-thumb{background:var(--mint);height:14px;width:14px;border:0;border-radius:50%}
+.pbPad{padding:15px 16px 12px}.pbProgress{font-size:12px;gap:12px;color:#b7c7d9}.pbTime{color:var(--accent)}
+.pbDesk input{accent-color:var(--accent);cursor:pointer;margin:0;min-width:0}
+.pbDesk .pbSeek{width:100%;flex:1;height:24px;appearance:none;background:linear-gradient(90deg,var(--accent) var(--elapsed),#3a4d63 var(--elapsed)) center/100% 5px no-repeat}
+.pbSeek::-webkit-slider-thumb{appearance:none;background:var(--accent);height:14px;width:14px;border-radius:50%}
+.pbSeek::-moz-range-thumb{background:var(--accent);height:14px;width:14px;border:0;border-radius:50%}
 .pbControls{margin:10px 0 13px;justify-content:space-between;flex-wrap:wrap}
 .pbGroup{gap:6px}.pbGroup button{padding:8px;min-width:40px}
-.pbDesk [data-tool=play]{border-radius:50%;background:var(--mint);color:#092822;border:none;width:46px;height:46px}
-.pbDesk [data-tool=play]:not(:disabled):hover{background:#97f5df;color:#092822}
+.pbDesk [data-tool=play]{border-radius:50%;background:var(--accent);color:#0e1b36;border:none;width:46px;height:46px}
+.pbDesk [data-tool=play]:not(:disabled):hover{background:#97f5df;color:#0e1b36}
 .pbVol{width:62px}.pbDesk .pbSpeed{padding:7px 4px}
 .pbExtra{border-top:1px solid var(--pbLine);padding-top:12px;font-size:12px;color:#c2d1e1;flex-wrap:wrap;justify-content:space-between}
-.pbNote{color:var(--sub);font-size:11px}.pbDownload{text-decoration:none;display:inline-flex;align-items:center;color:var(--mint)}
+.pbNote{color:var(--sub);font-size:11px}.pbDownload{text-decoration:none;display:inline-flex;align-items:center;color:var(--accent)}
 .pbDeck:fullscreen{display:flex;flex-direction:column;border:0;border-radius:0;background:#05090e}
 .pbDeck:fullscreen .pbStage{max-height:none;aspect-ratio:auto;flex:1;min-height:0}
 .pbBrowse{padding:16px}.pbHeading{justify-content:space-between}.pbHeading h3{margin:0;font-size:16px}.pbHeading strong{font-size:13px}
 .pbDay{margin:14px 0 20px;gap:6px}.pbDay select{min-width:0;flex:1;text-align:center;padding-inline:3px}.pbDay button{padding:8px}
 .pbHours{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 18px}
-.pbHours button{padding:7px 2px;color:#c1f5e8;background:#163034;border-color:#23504f;font-size:12px;min-height:36px}
+.pbHours button{padding:7px 2px;color:#dbe5ff;background:#203155;border-color:#405683;font-size:12px;min-height:36px}
 .pbHours button:disabled{background:#141e2b;border-color:#26313f;color:#708198;opacity:.72}
-.pbHours button[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#072923;font-weight:750}
+.pbHours button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#072923;font-weight:750}
 .pbEventHead{padding-top:12px;border-top:1px solid var(--pbLine)}.pbEventHead select{padding:5px 9px;font-size:12px;min-height:34px}
 .pbClips{margin-top:10px;display:grid;gap:6px;max-height:190px;overflow:auto}
 .pbClips button{justify-content:flex-start}.pbClips time{margin-left:auto;font-size:12px}.pbClips svg{width:16px;height:16px}
@@ -408,10 +408,22 @@ th{color:var(--sub);font-weight:500;font-size:12px}
 @container(max-width:590px){.pbGroup{width:100%;justify-content:space-evenly}.pbProgress{gap:7px;font-size:11px}.pbVol{width:42px}.pbGroup button{padding-inline:5px;min-width:36px}.pbClips button{min-height:44px}}
 .pbDesk select{width:auto}.pbAudio .pbVol{flex-shrink:0}.pbDesk .pbSpeed{min-width:66px}.pbEventHead select{min-width:90px}.pbDesk .pbSource{min-width:120px}
 @container(max-width:365px){.pbAudio .pbVol{display:none}.pbPad{padding-inline:8px}.pbGroup{gap:4px}.pbDay{gap:3px}.pbDay button{padding:5px}}
-@container(max-width:700px){.pages .chip:last-child{grid-column:1/-1}}
+header .mark{display:block;width:54px;height:54px;border:1px solid #364366;border-radius:15px;background:#10192b;padding:0}
+.pages .chip:last-child{margin-left:auto}
+.pages .chip[aria-pressed=true]{background:linear-gradient(0deg,#879fff19,transparent);border-color:#96acff;color:#c9d4ff}
+.dot:not(.warn){background:#63e6c3}
+@container(max-width:700px){
+ header .mark{width:40px;height:40px;border-radius:12px}
+ header{gap:9px}
+ .pages{display:flex;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin;scrollbar-color:#394873 transparent;gap:9px}
+ .pages .chip{flex:none;padding:7px 6px;border-radius:0}
+ .pages .chip:last-child{margin-left:0}
+ .tools{justify-content:space-between}
+}
+@container(max-width:350px){.modes button{min-width:50px}}
 </style><div class="shell"><div class="frame">
-  <header><div class="mark">${icon("logo")}</div>
-   <div><h1>Camera System</h1><div class="row sub"><i class="dot"></i><span id="count">Checking cameras…</span></div></div>
+  <header><img class="mark" src="/camera_system_static/icon.png?v=5.1.0" alt="">
+   <div><h1>Sentry View</h1><div class="row sub"><i class="dot"></i><span id="count">Checking cameras…</span></div></div>
    <div class="clock"><div class="time"></div><div class="date"></div></div>
    <div class="tools"><div class="modes"><button data-mode="live">${icon("live")}Live</button><button data-mode="hls" title="Try direct HLS playback">HLS</button><button data-mode="stills">${icon("photo")}Stills</button></div>
     <button class="square" id="setup" aria-label="Camera settings" title="Camera settings">${icon("settings")}</button>
@@ -1176,7 +1188,7 @@ class SecurityWall extends CameraWallBase {
     v?.error?"Media error "+v.error.code:"",t._caps?"Offered "+t._caps:"",t._statusHA,t._playError,t._reason].filter(Boolean).join(" · ");
    return '<p><strong>'+esc(this.name(i))+'</strong> · '+esc(state)+'</p><p>'+esc(details)+'</p><div class="wrap">'+button("focus:"+i,"Enlarge")+button("direct:"+i,"Open in Home Assistant")+'</div>';
   }).join("");
-  this.modal("Stream check · 5.0.0","<p>HLS bypasses WebRTC. Enlarging one camera keeps the other three running. Select All cameras to restore the grid. LIVE requires advancing video. A timestamped still is a backup image.</p>"+info);
+  this.modal("Stream check · 5.1.0","<p>HLS bypasses WebRTC. Enlarging one camera keeps the other three running. Select All cameras to restore the grid. LIVE requires advancing video. A timestamped still is a backup image.</p>"+info);
  }
  async startLive(t,id){
   t._hlsTried=true;t._native=false;t._track=null;
@@ -1275,6 +1287,8 @@ class SecurityWall extends CameraWallBase {
   super.render();
   this.q(".pages").innerHTML=[0,5,1,2,3,4].map(i=>button("page:"+i,tabs[i])).join("")+button("config","Settings");
   this.q("#setup").title="Open Home Assistant menu";
+  this.q("#full").insertAdjacentHTML("beforebegin",'<button class="square" id="prefs" aria-label="Sentry View settings" title="Settings">'+icon("settings")+'</button>');
+  this.q("#prefs").onclick=()=>this.settings();
   this.q("#setup").setAttribute("aria-label","Open Home Assistant menu");
   this.q("#setup").innerHTML='<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>';
   this.q("#setup").onclick=()=>this.dispatchEvent(new CustomEvent("hass-toggle-menu",{bubbles:true,composed:true}));
@@ -1352,7 +1366,10 @@ class SecurityWall extends CameraWallBase {
    if(this.patrol&&this.nextAt)this.nextAt+=elapsed;
    this.leftOverviewAt=0;
   }
-  this.page=n;this.lastBody=null;this.update(true);
+  this.page=n;
+  const nav=this.q(".pages"),active=nav.querySelector('[data-do="page:'+n+'"]');
+  if(active&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft+=active.getBoundingClientRect().left-nav.getBoundingClientRect().left-(nav.clientWidth-active.offsetWidth)/2;
+  this.lastBody=null;this.update(true);
   if(this.showFeeds())this.transform();
   if([2,3].includes(n)&&(!this.stats||Date.now()-this.lastPull>120000)&&!this.loading)this.pull();
  }
@@ -1560,7 +1577,7 @@ class SecurityWall extends CameraWallBase {
   const slot=this.q(".apex"),entity=this.sources.keys().next().value;
   if(!this.cfg.apexcharts||!this.helpers||!slot||!entity||!customElements.get("apexcharts-card")||!this.chartPoints?.length)return;
   try{
-   const c=this.helpers.createCardElement({type:"custom:apexcharts-card",graph_span:this.period+"d",span:{end:"day"},header:{show:false},apex_config:{chart:{height:200,background:"transparent",foreColor:"#a8bbcd"},theme:{mode:"dark"},grid:{borderColor:"#2b3849"},yaxis:{min:0}},series:[{entity,name:"Signals",type:"column",color:"#63e6c3",data_generator:"return "+JSON.stringify(this.chartPoints)+";"}]});
+   const c=this.helpers.createCardElement({type:"custom:apexcharts-card",graph_span:this.period+"d",span:{end:"day"},header:{show:false},apex_config:{chart:{height:200,background:"transparent",foreColor:"#a8bbcd"},theme:{mode:"dark"},grid:{borderColor:"#2b3849"},yaxis:{min:0}},series:[{entity,name:"Signals",type:"column",color:"#a5b8ff",data_generator:"return "+JSON.stringify(this.chartPoints)+";"}]});
    c.hass=this.h;slot.append(c);
    if(c.localName==="apexcharts-card")this.q(".plain").hidden=true;
   }catch{/* Counts are always available without ApexCharts. */}
@@ -1618,7 +1635,7 @@ class SecurityWall extends CameraWallBase {
  controls(){
   const enabled=this.on(alertsID),ready=["on","off"].includes(this.val(alertsID));
   return `<section class="panel phonePanel"><div><h2>Phone notifications</h2>
-    <p>${ready?"Person and car detections on all listed cameras.":"Check the Camera System integration in Home Assistant."}</p></div>
+    <p>${ready?"Person and car detections on all listed cameras.":"Check the Sentry View integration in Home Assistant."}</p></div>
     <button type="button" class="phoneSwitch" role="switch" aria-checked="${enabled}" aria-label="Phone notifications" data-do="toggle:alert" ${ready?"":"disabled"}>
     ${ready?(enabled?"Enabled":"Disabled"):"Unavailable"}<span></span></button></section>
    <section class="panel"><h3>Frigate camera settings</h3><p>These controls change Frigate itself. Each change asks for confirmation.</p>
@@ -1632,7 +1649,7 @@ class SecurityWall extends CameraWallBase {
   if(!this.h.user?.is_admin)return this.message("Settings","Only administrators can change shared settings.");
   const revision=this.revision;
   const c=JSON.parse(JSON.stringify(this.cfg));
-  const f=this.modal("Camera System settings",'<p>Changes apply to all devices. Camera entities and Frigate keys can differ. Retention is a display target only.</p>');
+  const f=this.modal("Sentry View settings",'<p>Changes apply to all devices. Camera entities and Frigate keys can differ. Retention is a display target only.</p>');
   const input=(parent,label,obj,key,options=null)=>{
    const l=document.createElement("label");l.textContent=label;
    const el=document.createElement(options?"select":"input");
@@ -1694,7 +1711,7 @@ customElements.define(tag,SecurityWall);
 class CameraPanel extends HTMLElement {
  constructor(){
   super();
-  this.attachShadow({mode:"open"}).innerHTML=`<style>:host{display:block;height:100%;overflow:auto;background:#0b1019;color:white}#status{padding:24px}button{padding:10px}</style><div id="status">Connecting to Camera System…</div>`;
+  this.attachShadow({mode:"open"}).innerHTML=`<style>:host{display:block;height:100%;overflow:auto;background:#0b1019;color:white}#status{padding:24px}button{padding:10px}</style><div id="status">Connecting to Sentry View…</div>`;
  }
  connectedCallback(){this.refresh()}
  set hass(h){
@@ -1721,7 +1738,7 @@ class CameraPanel extends HTMLElement {
    status.hidden=true;
   }catch(e){
    status.hidden=false;
-   status.textContent="Could not load Camera System. "+(e.message||String(e))+" ";
+   status.textContent="Could not load Sentry View. "+(e.message||String(e))+" ";
    const retry=document.createElement("button");retry.textContent="Retry";retry.onclick=()=>this.refresh();status.append(retry);
    console.error(e);
   }finally{this.busy=false}

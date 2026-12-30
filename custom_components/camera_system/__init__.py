@@ -1,4 +1,4 @@
-"""Camera System sidebar and settings endpoint."""
+"""Sentry View sidebar and settings endpoint."""
 
 from pathlib import Path
 from homeassistant.components import frontend, panel_custom, websocket_api
@@ -15,8 +15,13 @@ async def async_setup(hass, config):
     await hass.http.async_register_static_paths(
         [
             StaticPathConfig(
+                "/camera_system_static/icon.png",
+                str(Path(__file__).parent / "brand" / "icon.png"),
+                False,
+            ),
+            StaticPathConfig(
                 URL, str(Path(__file__).parent / "frontend" / "panel.js"), False
-            )
+            ),
         ]
     )
     websocket_api.async_register_command(hass, read)
@@ -25,6 +30,8 @@ async def async_setup(hass, config):
 
 
 async def async_setup_entry(hass, entry):
+    if entry.title == "Camera System":
+        hass.config_entries.async_update_entry(entry, title="Sentry View")
     rt = Runtime(hass, entry)
     entry.runtime_data = rt
     hass.data[DOMAIN] = rt
@@ -34,8 +41,8 @@ async def async_setup_entry(hass, entry):
         hass,
         PATH,
         "camera-system-panel",
-        sidebar_title="Camera System",
-        sidebar_icon="mdi:cctv",
+        sidebar_title="Sentry View",
+        sidebar_icon="mdi:eye-outline",
         module_url=URL,
     )
     return True
@@ -58,7 +65,7 @@ async def async_remove_entry(hass, entry):
 def read(hass, connection, msg):
     rt = hass.data.get(DOMAIN)
     if not rt:
-        connection.send_error(msg["id"], "not_ready", "Camera System is loading")
+        connection.send_error(msg["id"], "not_ready", "Sentry View is loading")
         return
     cfg = dict(rt.cfg)
     if not connection.user.is_admin:
