@@ -1,4 +1,4 @@
-// Sentry View 6.1.0 · Home Assistant
+// Sentry View 6.1.1 · Home Assistant
 // Sidebar integration. Dashboard configuration is stored in the Home Assistant config entry.
 (() => {
 "use strict";
@@ -422,8 +422,6 @@ th{color:var(--sub);font-weight:500;font-size:12px}
 @container(max-width:590px){.pbGroup{width:100%;justify-content:space-evenly}.pbProgress{gap:7px;font-size:11px}.pbVol{width:42px}.pbGroup button{padding-inline:5px;min-width:36px}.pbClips button{min-height:44px}}
 .pbDesk select{width:auto}.pbAudio .pbVol{flex-shrink:0}.pbDesk .pbSpeed{min-width:66px}.pbEventHead select{min-width:90px}.pbDesk .pbSource{min-width:120px}
 @container(max-width:365px){.pbAudio .pbVol{display:none}.pbPad{padding-inline:8px}.pbGroup{gap:4px}.pbDay{gap:3px}.pbDay button{padding:5px}}
-#sidebarMenu{flex:0 0 46px;width:46px;height:46px;color:var(--text);touch-action:manipulation}
-#sidebarMenu svg{width:24px;height:24px;pointer-events:none}
 header .mark{display:block;pointer-events:none;width:54px;height:54px;border:1px solid #364366;border-radius:15px;background:#10192b;padding:0}
 .pages .chip:last-child{margin-left:auto}
 .pages .chip[aria-pressed=true]{background:linear-gradient(0deg,#879fff19,transparent);border-color:#96acff;color:#c9d4ff}
@@ -483,13 +481,12 @@ header h1{font-size:21px;font-weight:650;letter-spacing:-.6px;white-space:nowrap
 </style><div class="shell"><div class="frame">
   <header>
    <button id="drawerToggle" type="button" aria-label="Toggle Home Assistant sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-   <img class="mark" src="/sentry_view_static/icon.png?v=6.1.0" alt="">
+   <img class="mark" src="/sentry_view_static/icon.png?v=6.1.1" alt="">
    <h1>Sentry View</h1>
    <div class="health"><i class="dot"></i><span id="count">Checking</span><span class="stamp"> · <span class="time"></span></span></div>
    <button type="button" id="healthButton" data-do="page:3">Status</button>
   </header><div class="pages"></div>
    <div class="tools"><div class="modes"><button data-mode="live">${icon("live")}Live</button><button data-mode="hls" title="Try direct HLS playback">HLS</button><button data-mode="stills">${icon("photo")}Stills</button></div>
-    <button type="button" class="square" id="sidebarMenu" aria-label="Open Home Assistant sidebar" title="Open Home Assistant sidebar"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
     <button class="square" id="prefs" aria-label="Sentry View settings" title="Settings">${icon("settings")}</button>
     <button class="square" id="full" aria-label="Toggle fullscreen" title="Toggle fullscreen">${icon("full")}</button></div>
   <div class="band"></div><div class="notice" hidden></div><div class="tools2"></div>
@@ -1258,7 +1255,7 @@ class SentryView extends SentryViewBase {
     v?.error?"Media error "+v.error.code:"",t._caps?"Offered "+t._caps:"",t._statusHA,t._playError,t._reason].filter(Boolean).join(" · ");
    return '<p><strong>'+esc(this.name(i))+'</strong> · '+esc(state)+'</p><p>'+esc(details)+'</p><div class="wrap">'+button("focus:"+i,"Enlarge")+button("direct:"+i,"Open in Home Assistant")+'</div>';
   }).join("");
-  this.modal("Stream check · 6.1.0","<p>HLS bypasses WebRTC. Enlarging one camera keeps the other three running. Select All cameras to restore the grid. LIVE requires advancing video. A timestamped still is a backup image.</p>"+info);
+  this.modal("Stream check · 6.1.1","<p>HLS bypasses WebRTC. Enlarging one camera keeps the other three running. Select All cameras to restore the grid. LIVE requires advancing video. A timestamped still is a backup image.</p>"+info);
  }
  async startLive(t,id){
   t._hlsTried=true;t._native=false;t._track=null;
@@ -1356,7 +1353,7 @@ class SentryView extends SentryViewBase {
  render(){
   super.render();
   this.q(".pages").innerHTML=[0,5,1,2,3,4].map(i=>button("page:"+i,tabs[i])).join("")+button("config","Settings");
-  this.q("#drawerToggle").onclick=this.q("#sidebarMenu").onclick=()=>this.dispatchEvent(new CustomEvent("hass-toggle-menu",{detail:{},bubbles:true,composed:true}));
+  this.q("#drawerToggle").onclick=()=>this.dispatchEvent(new CustomEvent("hass-toggle-menu",{detail:{},bubbles:true,composed:true}));
   this.q(".frame").addEventListener("click",e=>{
    const btn=e.target.closest("[data-do]");if(btn&&!btn.disabled)this.action(btn.dataset.do);
   });

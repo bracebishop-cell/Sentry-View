@@ -1,5 +1,9 @@
 # Changelog
 
+## [6.1.1](releases/v6.1.1.md)
+
+Removed the duplicate sidebar button beside Settings. The top-left Home Assistant menu remains beside the logo.
+
 ## [6.1.0](releases/v6.1.0.md)
 
 Discover Frigate cameras automatically and manage each of the four dashboard slots in Settings.
