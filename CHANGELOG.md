@@ -1,5 +1,9 @@
 # Changelog
 
+## [6.0.4](releases/v6.0.4.md)
+
+Restored the eye logo beside the sidebar button on phones.
+
 ## [6.0.3](releases/v6.0.3.md)
 
 Added a compact mobile header with the Home Assistant sidebar control and restored the stream toolbar shortcut.

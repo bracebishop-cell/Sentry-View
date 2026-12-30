@@ -1,4 +1,4 @@
-// Sentry View 6.0.3 · Home Assistant
+// Sentry View 6.0.4 · Home Assistant
 // Sidebar integration. Dashboard configuration is stored in the Home Assistant config entry.
 (() => {
 "use strict";
@@ -452,7 +452,7 @@ header h1{font-size:21px;font-weight:650;letter-spacing:-.6px;white-space:nowrap
  .frame>header{gap:6px}
  #drawerToggle{margin-left:-9px}
  header h1{font-size:17px}
- header .mark{display:none}
+ header .mark{display:block;flex:none;width:27px;height:27px;border:0;border-radius:7px;background:transparent}
  .health{font-size:11px}
  #healthButton{font-size:12px}
  .pages{gap:0;scrollbar-width:none;border-color:#30313a;scroll-snap-type:x proximity}
@@ -465,11 +465,11 @@ header h1{font-size:21px;font-weight:650;letter-spacing:-.6px;white-space:nowrap
  #healthButton{font-size:11px;padding-inline:8px}
  .frame>header{gap:4px}
 }
-@container(max-width:338px){.stamp{display:none}}
+@container(max-width:380px){.stamp{display:none}}
 </style><div class="shell"><div class="frame">
   <header>
    <button id="drawerToggle" type="button" aria-label="Toggle Home Assistant sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-   <img class="mark" src="/sentry_view_static/icon.png?v=6.0.3" alt="">
+   <img class="mark" src="/sentry_view_static/icon.png?v=6.0.4" alt="">
    <h1>Sentry View</h1>
    <div class="health"><i class="dot"></i><span id="count">Checking</span><span class="stamp"> · <span class="time"></span></span></div>
    <button type="button" id="healthButton" data-do="page:3">Status</button>
@@ -1242,7 +1242,7 @@ class SentryView extends SentryViewBase {
     v?.error?"Media error "+v.error.code:"",t._caps?"Offered "+t._caps:"",t._statusHA,t._playError,t._reason].filter(Boolean).join(" · ");
    return '<p><strong>'+esc(this.name(i))+'</strong> · '+esc(state)+'</p><p>'+esc(details)+'</p><div class="wrap">'+button("focus:"+i,"Enlarge")+button("direct:"+i,"Open in Home Assistant")+'</div>';
   }).join("");
-  this.modal("Stream check · 6.0.3","<p>HLS bypasses WebRTC. Enlarging one camera keeps the other three running. Select All cameras to restore the grid. LIVE requires advancing video. A timestamped still is a backup image.</p>"+info);
+  this.modal("Stream check · 6.0.4","<p>HLS bypasses WebRTC. Enlarging one camera keeps the other three running. Select All cameras to restore the grid. LIVE requires advancing video. A timestamped still is a backup image.</p>"+info);
  }
  async startLive(t,id){
   t._hlsTried=true;t._native=false;t._track=null;
