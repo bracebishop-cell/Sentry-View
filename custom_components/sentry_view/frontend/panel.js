@@ -1,4 +1,4 @@
-// Sentry View 6.0.2 · Home Assistant
+// Sentry View 6.0.3 · Home Assistant
 // Sidebar integration. Dashboard configuration is stored in the Home Assistant config entry.
 (() => {
 "use strict";
@@ -91,8 +91,8 @@ class SentryViewBase extends HTMLElement{
  disconnectedCallback(){clearInterval(this.timer);window.removeEventListener("keydown",this.esc);this.request++;this.busy=false;this.fetched=0}
  tick(){
   if(!this.cfg||!this.h)return;
-  const now=Date.now();this.q(".time").textContent=time(now,true);
-  this.q(".date").textContent=new Date(now).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+  const now=Date.now();this.q(".time").textContent=time(now,false);
+
   if(!document.hidden&&this.rows.length&&now-this.fetched>120000&&!this.busy)this.history();
  }
  render(){
@@ -415,23 +415,70 @@ header .mark{display:block;pointer-events:none;width:54px;height:54px;border:1px
 .pages .chip[aria-pressed=true]{background:linear-gradient(0deg,#879fff19,transparent);border-color:#96acff;color:#c9d4ff}
 .dot:not(.warn){background:#63e6c3}
 @container(max-width:700px){
- header .mark{display:none}
+ header .mark{display:block;width:40px;height:40px;border-radius:12px}
  header{gap:9px}
  .pages{display:flex;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin;scrollbar-color:#394873 transparent;gap:9px}
  .pages .chip{flex:none;padding:7px 6px;border-radius:0}
  .pages .chip:last-child{margin-left:0}
  .tools{justify-content:space-between}
+ .tools .square{flex-shrink:0}
+ .tools .modes{min-width:0;flex:1 1 126px;max-width:240px}
+ .tools .modes button{min-width:0;flex:1}
+}
+@container(max-width:380px){
+ .tools{gap:3px}
+ .tools .modes{gap:0;padding:2px}
+ .tools .modes button{font-size:11px}
 }
 @container(max-width:350px){.modes button{min-width:50px}}
+header{display:flex;flex-wrap:nowrap;gap:9px;min-height:52px;margin:0;padding:0}
+header .mark{height:36px;width:36px;border-radius:10px}
+header h1{font-size:21px;font-weight:650;letter-spacing:-.6px;white-space:nowrap}
+#drawerToggle{width:44px;height:48px;flex:none;color:#e5e9f0;margin-left:-6px;border-radius:12px}
+#drawerToggle svg{width:23px;height:23px;pointer-events:none}
+.health{display:flex;align-items:center;margin-left:auto;color:#69dab9;white-space:nowrap;font-size:13px}
+.health .dot{margin-right:7px;box-shadow:none}
+.health.warn,.health.warn+#healthButton{color:#ffc170}
+.stamp{white-space:pre}.stamp .time{font:inherit;letter-spacing:inherit}
+#healthButton{border-radius:24px;border:1px solid #3b3d46;min-height:36px;padding:6px 10px;font-size:13px;color:#69dab9}
+.pages{min-height:51px;align-items:stretch;margin-bottom:15px}
+.pages .chip{border-radius:0;padding:0 2px;min-height:50px}
+.pages .chip[aria-pressed=true]{color:#fff;background:transparent;border-bottom-color:var(--accent)}
+.tools{margin-bottom:12px;width:100%}
+.tools .modes{margin-right:auto}
+@container(max-width:700px){
+ .shell{padding-top:0;background:#0b1019}
+ .frame>header,.frame>.pages{background:#101217;margin-inline:-10px;padding-inline:14px}
+ .frame>header{gap:6px}
+ #drawerToggle{margin-left:-9px}
+ header h1{font-size:17px}
+ header .mark{display:none}
+ .health{font-size:11px}
+ #healthButton{font-size:12px}
+ .pages{gap:0;scrollbar-width:none;border-color:#30313a;scroll-snap-type:x proximity}
+ .pages .chip{font-size:14px;flex:0 0 25%;scroll-snap-align:start}.pages .chip:nth-child(4){margin-right:14px}
+ .pages .chip[aria-pressed=true]{border-bottom-color:#ff6871}
+}
+@container(max-width:360px){
+ header h1{font-size:15px}
+ .health{font-size:10px}.pages .chip{font-size:12px}
+ #healthButton{font-size:11px;padding-inline:8px}
+ .frame>header{gap:4px}
+}
+@container(max-width:338px){.stamp{display:none}}
 </style><div class="shell"><div class="frame">
-  <header><button type="button" class="square" id="sidebarMenu" aria-label="Open Home Assistant sidebar" title="Open Home Assistant sidebar"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-   <img class="mark" src="/sentry_view_static/icon.png?v=6.0.2" alt="">
-   <div><h1>Sentry View</h1><div class="row sub"><i class="dot"></i><span id="count">Checking cameras…</span></div></div>
-   <div class="clock"><div class="time"></div><div class="date"></div></div>
+  <header>
+   <button id="drawerToggle" type="button" aria-label="Toggle Home Assistant sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+   <img class="mark" src="/sentry_view_static/icon.png?v=6.0.3" alt="">
+   <h1>Sentry View</h1>
+   <div class="health"><i class="dot"></i><span id="count">Checking</span><span class="stamp"> · <span class="time"></span></span></div>
+   <button type="button" id="healthButton" data-do="page:3">Status</button>
+  </header><div class="pages"></div>
    <div class="tools"><div class="modes"><button data-mode="live">${icon("live")}Live</button><button data-mode="hls" title="Try direct HLS playback">HLS</button><button data-mode="stills">${icon("photo")}Stills</button></div>
+    <button type="button" class="square" id="sidebarMenu" aria-label="Open Home Assistant sidebar" title="Open Home Assistant sidebar"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
     <button class="square" id="prefs" aria-label="Sentry View settings" title="Settings">${icon("settings")}</button>
     <button class="square" id="full" aria-label="Toggle fullscreen" title="Toggle fullscreen">${icon("full")}</button></div>
-  </header><div class="pages"></div><div class="band"></div><div class="notice" hidden></div><div class="tools2"></div>
+  <div class="band"></div><div class="notice" hidden></div><div class="tools2"></div>
   <div class="main"><section class="grid" aria-label="Camera grid">
   ${this.cfg.cameras.map((c,i)=>`<article class="tile"><div class="feed" aria-hidden="true"></div><div class="frozen" hidden><img alt="Last available camera still"><b></b><time></time></div><div class="empty"></div>
    <button class="open"><div class="bar"><span class="flag"></span><span class="signal"></span><span class="expand">${icon("expand")}</span></div>
@@ -539,7 +586,11 @@ header .mark{display:block;pointer-events:none;width:54px;height:54px;border:1px
   this.prev=states;
   const total=this.rows.length;
   const summary=ok+" / "+total+" cameras available";
-  if(this.q("#count").textContent!==summary)this.q("#count").textContent=summary;
+  const label=ok===total?"Live":ok===0?"Offline":ok+"/"+total;
+  this.q("#count").textContent=label;
+  this.q(".health").title=summary;
+  this.q("#healthButton").setAttribute("aria-label","Status · "+summary);
+  this.q(".health").classList.toggle("warn",ok!==total);
   this.q(".dot").classList.toggle("warn",ok!==total);
   const mapText=`Detection sensors · ${mapped}/${total} linked`;
   if(this.q("#mapping b").textContent!==mapText)this.q("#mapping b").textContent=mapText;
@@ -1191,7 +1242,7 @@ class SentryView extends SentryViewBase {
     v?.error?"Media error "+v.error.code:"",t._caps?"Offered "+t._caps:"",t._statusHA,t._playError,t._reason].filter(Boolean).join(" · ");
    return '<p><strong>'+esc(this.name(i))+'</strong> · '+esc(state)+'</p><p>'+esc(details)+'</p><div class="wrap">'+button("focus:"+i,"Enlarge")+button("direct:"+i,"Open in Home Assistant")+'</div>';
   }).join("");
-  this.modal("Stream check · 6.0.2","<p>HLS bypasses WebRTC. Enlarging one camera keeps the other three running. Select All cameras to restore the grid. LIVE requires advancing video. A timestamped still is a backup image.</p>"+info);
+  this.modal("Stream check · 6.0.3","<p>HLS bypasses WebRTC. Enlarging one camera keeps the other three running. Select All cameras to restore the grid. LIVE requires advancing video. A timestamped still is a backup image.</p>"+info);
  }
  async startLive(t,id){
   t._hlsTried=true;t._native=false;t._track=null;
@@ -1289,7 +1340,7 @@ class SentryView extends SentryViewBase {
  render(){
   super.render();
   this.q(".pages").innerHTML=[0,5,1,2,3,4].map(i=>button("page:"+i,tabs[i])).join("")+button("config","Settings");
-  this.q("#sidebarMenu").onclick=()=>this.dispatchEvent(new CustomEvent("hass-toggle-menu",{bubbles:true,composed:true}));
+  this.q("#drawerToggle").onclick=this.q("#sidebarMenu").onclick=()=>this.dispatchEvent(new CustomEvent("hass-toggle-menu",{detail:{},bubbles:true,composed:true}));
   this.q(".frame").addEventListener("click",e=>{
    const btn=e.target.closest("[data-do]");if(btn&&!btn.disabled)this.action(btn.dataset.do);
   });

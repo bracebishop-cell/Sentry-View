@@ -1,5 +1,9 @@
 # Changelog
 
+## [6.0.3](releases/v6.0.3.md)
+
+Added a compact mobile header with the Home Assistant sidebar control and restored the stream toolbar shortcut.
+
 ## [6.0.2](releases/v6.0.2.md)
 
 Moved the sidebar menu to the top left and made its touch target larger.
