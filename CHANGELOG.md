@@ -1,5 +1,9 @@
 # Changelog
 
+## [6.2.0](releases/v6.2.0.md)
+
+Five visible tabs, one Settings page and stream diagnostics under Status.
+
 ## [6.1.1](releases/v6.1.1.md)
 
 Removed the duplicate sidebar button beside Settings. The top-left Home Assistant menu remains beside the logo.

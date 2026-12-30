@@ -13,7 +13,7 @@
 [![Install via Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=bracebishop-cell&repository=Sentry-View&category=integration)
 [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=bracebishop-cell&repository=Sentry-View&category=integration)
 
-[Quick start](#quick-start) · [Setup guide](docs/setup.md) · [Troubleshooting](docs/troubleshooting.md) · [Release notes](releases/v6.1.1.md)
+[Quick start](#quick-start) · [Setup guide](docs/setup.md) · [Troubleshooting](docs/troubleshooting.md) · [Release notes](releases/v6.2.0.md)
 
 </div>
 
@@ -26,18 +26,18 @@
 1. Check that Home Assistant can play a recording from Frigate. Connect both systems to the same MQTT broker for events and telemetry.
 2. Add this repository as an integration in HACS, download **Sentry View** and restart Home Assistant. For a manual install, extract the release ZIP and copy the sentry_view folder into /config/custom_components/.
 3. Open **Settings → Devices & services → Add integration → Sentry View**. Leave JSON blank to discover up to four cameras from one Frigate recorder.
-4. Go to **Sentry View → Settings** to add, replace or remove cameras. Choose **Save settings** to apply your choices across devices. Removing a camera leaves its slot empty and keeps its recordings in Frigate.
+4. Go to **Sentry View → Settings → Manage cameras** to add, replace or remove cameras. Choose **Save settings** to apply your choices across devices. Removing a camera leaves its slot empty and keeps its recordings in Frigate.
 
 ## What the dashboard shows
 
 | View | What you can do |
 | --- | --- |
-| Overview | Watch four feeds, enlarge one camera or rotate through them on patrol. |
+| Cameras | Watch four feeds, enlarge one camera or rotate through them on patrol. |
 | Playback | Browse recorded hours, change speed, save a frame or download an event clip. |
 | Events | Filter recent person and car detections by camera. |
-| Analytics and System | Review activity, storage, frame rates and MQTT connectivity. |
-| Controls | Switch phone alerts on or off and manage available Frigate switches. |
-| Settings | Set the camera mappings, mobile action and dashboard defaults for all devices. |
+| Analytics | Review activity trends. |
+| Settings | Manage cameras, phone alerts, Frigate switches and display preferences. |
+| Status (top right) | Check streams, storage, frame rates and MQTT connectivity. |
 
 ## Privacy and access
 

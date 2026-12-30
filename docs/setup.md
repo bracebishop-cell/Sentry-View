@@ -21,14 +21,14 @@ If the four original placeholders are untouched and one Frigate recorder is avai
 
 ### Manage cameras
 
-Open **Sentry View → Settings** as an administrator.
+Open **Sentry View → Settings → Manage cameras** as an administrator.
 
 - Tap **Add camera** on an empty slot or **Replace camera** on an occupied one. Choose a camera by name. Use **Edit details** for manual mappings.
 - Tap **Remove** to clear a slot. It stays empty after a restart. Frigate keeps the camera and its recordings.
 - After adding cameras in Frigate, tap **Rescan Frigate**. Choose cameras individually or use **Fill empty slots** with a single recorder. With multiple recorders, choose cameras from the same recorder and check its MQTT prefix.
 - Tap **Save settings** to apply changes across devices.
 
-Check live video and playback. For optional alerts, select your Companion app action under **Phone, MQTT & notifications**, save and enable phone alerts in Controls.
+Check live video and playback. For optional alerts, select your Companion app action under **Phone, MQTT & notifications**, save and enable phone alerts in Settings.
 
 ## Reference
 

@@ -1,4 +1,4 @@
-// Sentry View 6.1.1 · Home Assistant
+// Sentry View 6.2.0 · Home Assistant
 // Sidebar integration. Dashboard configuration is stored in the Home Assistant config entry.
 (() => {
 "use strict";
@@ -27,6 +27,8 @@ const paths={
 
  rec:'M4 5h10q1 0 1 2v10q0 2-1 2H4q-2 0-2-2V7q0-2 2-2ZM15 10l7-4v12l-7-4',
  clock:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M12 6v6l4 2',
+ playback:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M10 8l6 4-6 4Z',
+ chart:'M4 3v17h17M8 15v-4m5 4V5m5 10V8',
  refresh:'M20 10a8.5 8.5 0 1 0-1 7M20 4v6h-6'
 };
 const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
@@ -192,9 +194,6 @@ aside{display:flex;flex-direction:column;border:1px solid var(--line);border-rad
 .note svg{height:15px;width:15px}
 .info{padding:22px 10px;color:var(--sub);line-height:1.6}
 footer{padding:14px 1px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-footer button{padding:4px 0;color:#b7c4da}
-footer button:hover{background:none;color:var(--accent)}
-footer svg{width:16px;height:16px}
 footer span{margin-left:auto}
 dialog{width:min(580px,95vw);border-radius:20px;border:1px solid #374454;background:#121b29;color:var(--text);padding:20px;max-height:88dvh;overflow:auto}
 dialog::backdrop{background:#030913ac;backdrop-filter:blur(5px)}
@@ -222,11 +221,9 @@ header{flex-wrap:wrap;gap:12px;margin-bottom:14px}.tools{width:100%}.modes{margi
 .shell{padding:clamp(12px,1.55cqw,26px)}
 .frame{max-width:1600px}
 header{margin-bottom:14px}
-.pages,.band,.tools2,.notice,.wrap,.head2,.switchrow,.summary2,.last{display:flex;align-items:center;gap:8px}
-.pages,.band{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#435267 transparent}
-.pages{border-bottom:1px solid #2c3946;gap:16px;margin:0 0 13px}
-.pages .chip{border-radius:0;padding:10px 5px 12px;font-size:14px;border:0;border-bottom:2px solid transparent;color:#acbace;background:none}
-.pages .chip[aria-pressed=true]{color:var(--accent);background:none;border-color:var(--accent)}
+.band,.tools2,.notice,.wrap,.head2,.switchrow,.summary2,.last{display:flex;align-items:center;gap:8px}
+.band{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#435267 transparent}
+
 .chip,.profiles button{white-space:nowrap;flex-shrink:0;font-size:13px;line-height:1.35;border-radius:10px;padding:8px 12px;background:#192331;color:#c2d0e0;border:1px solid #2a3748;font-weight:550}
 .chip[aria-pressed=true],.profiles button[aria-pressed=true]{background:#202f53;border-color:#495f91;color:var(--accent)}
 .chip:hover,.profiles button:hover{background:#284055;color:white}
@@ -308,8 +305,8 @@ th{color:var(--sub);font-weight:500;font-size:12px}
 .form details{padding:6px 0 10px;border-bottom:1px solid var(--line)}
 .form input{border-radius:9px;border:1px solid #344256;background:#0f1824;width:100%;display:block;padding:10px;color:var(--text);font-size:14px}
 .form summary{color:var(--text);font-size:14px}.form .action{margin:10px 6px 0 0}.form select{font-size:14px}
-@container(max-width:900px){.split{grid-template-columns:1fr}.profiles{grid-template-columns:repeat(2,minmax(0,1fr))}.pages{gap:10px}.band .chip{flex-grow:0}.profiles button{padding:12px}}
-@container(max-width:520px){.tools2 .chip:last-child{margin-left:0}.panel{padding:12px}.summary2 .last{flex-basis:100%}.pages .chip{font-size:13px}.measures,.profiles{gap:8px}.measure{padding:11px}.head2 h2{width:100%}.heat i{height:17px}.pages{margin-bottom:9px}.gallery{grid-template-columns:1fr}.chip{padding:7px 9px}.summary2 .measure{flex-basis:42%}}
+@container(max-width:900px){.split{grid-template-columns:1fr}.profiles{grid-template-columns:repeat(2,minmax(0,1fr))}.band .chip{flex-grow:0}.profiles button{padding:12px}}
+@container(max-width:520px){.tools2 .chip:last-child{margin-left:0}.panel{padding:12px}.summary2 .last{flex-basis:100%}.measures,.profiles{gap:8px}.measure{padding:11px}.head2 h2{width:100%}.heat i{height:17px}.gallery{grid-template-columns:1fr}.chip{padding:7px 9px}.summary2 .measure{flex-basis:42%}}
 
 .tile[data-ready=yes] .num:before,.tile[data-ready=no] .num:before{content:"";display:inline-block;width:6px;height:6px;vertical-align:2px;border-radius:100%;margin-right:6px;background:var(--accent)}
 .tile[data-ready=no] .num:before{background:#ff9971}
@@ -336,8 +333,7 @@ th{color:var(--sub);font-weight:500;font-size:12px}
  .frame,.grid,.main,.panel,.content,.tile,.measure{min-width:0}
  .main,.grid{grid-template-columns:minmax(0,1fr)}
  .grid .tile{width:100%}
- .pages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
- .pages .chip{padding:7px 1px;font-size:13px;border-radius:8px}
+
  .chip,.modes button,select,.nav button{min-height:44px}
  .tools2,.nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
  .tools2 .chip{font-size:12px;padding:8px}
@@ -355,14 +351,13 @@ th{color:var(--sub);font-weight:500;font-size:12px}
  .content,footer{order:2}
  .tools2{display:flex;flex-wrap:wrap;gap:5px}
  .tools2 .chip{flex:1 1 auto;padding:6px}
- .pages{margin-bottom:9px}
- .pages .chip{min-height:42px}
+
  header{margin-bottom:7px}
  .flag:empty{display:none}
 }
 .modes button{min-width:60px}.modes{flex-shrink:0}
 @container(max-width:480px){.modes button{min-width:53px;font-size:12px;gap:4px}.modes svg{display:none}.tools{flex-wrap:wrap}}
-@container(max-width:700px){.pages{grid-template-columns:repeat(6,minmax(0,1fr))}.pages .chip{grid-column:span 2}.pages .chip:nth-child(n+4){grid-column:span 2}}
+
 .phonePanel{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .phonePanel p{margin:5px 0 0}.phoneSwitch{min-height:46px;min-width:124px;padding:6px 10px;border-radius:12px;font-size:14px;font-weight:600;gap:10px;color:var(--sub)}
 .phoneSwitch span{display:flex;align-items:center;padding:3px;border-radius:14px;width:46px;height:26px;background:#506079}
@@ -370,7 +365,7 @@ th{color:var(--sub);font-weight:500;font-size:12px}
 .phoneSwitch[aria-checked=true]{color:var(--accent)}.phoneSwitch[aria-checked=true] span{background:var(--accent);justify-content:flex-end}
 .phoneSwitch[aria-checked=true] span:after{background:#0b2723}
 @container(max-width:520px){.phoneSwitch{width:100%;justify-content:space-between;background:#192331}}
-/* Keep the active players mounted with a non-zero layout outside Overview. */
+/* Keep the active players mounted with a non-zero layout outside Cameras. */
 .main.backgroundFeeds{position:fixed;inset:0 auto auto 0;width:min(320px,95vw);height:auto;opacity:0;pointer-events:none;user-select:none;overflow:hidden;grid-template-columns:minmax(0,1fr);gap:0}
 .main.backgroundFeeds .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
 .main.backgroundFeeds .grid .tile{grid-column:auto;width:100%;min-width:0}
@@ -423,15 +418,12 @@ th{color:var(--sub);font-weight:500;font-size:12px}
 .pbDesk select{width:auto}.pbAudio .pbVol{flex-shrink:0}.pbDesk .pbSpeed{min-width:66px}.pbEventHead select{min-width:90px}.pbDesk .pbSource{min-width:120px}
 @container(max-width:365px){.pbAudio .pbVol{display:none}.pbPad{padding-inline:8px}.pbGroup{gap:4px}.pbDay{gap:3px}.pbDay button{padding:5px}}
 header .mark{display:block;pointer-events:none;width:54px;height:54px;border:1px solid #364366;border-radius:15px;background:#10192b;padding:0}
-.pages .chip:last-child{margin-left:auto}
-.pages .chip[aria-pressed=true]{background:linear-gradient(0deg,#879fff19,transparent);border-color:#96acff;color:#c9d4ff}
+
 .dot:not(.warn){background:#63e6c3}
 @container(max-width:700px){
  header .mark{display:block;width:40px;height:40px;border-radius:12px}
  header{gap:9px}
- .pages{display:flex;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin;scrollbar-color:#394873 transparent;gap:9px}
- .pages .chip{flex:none;padding:7px 6px;border-radius:0}
- .pages .chip:last-child{margin-left:0}
+
  .tools{justify-content:space-between}
  .tools .square{flex-shrink:0}
  .tools .modes{min-width:0;flex:1 1 126px;max-width:240px}
@@ -453,41 +445,50 @@ header h1{font-size:21px;font-weight:650;letter-spacing:-.6px;white-space:nowrap
 .health.warn,.health.warn+#healthButton{color:#ffc170}
 .stamp{white-space:pre}.stamp .time{font:inherit;letter-spacing:inherit}
 #healthButton{border-radius:24px;border:1px solid #3b3d46;min-height:36px;padding:6px 10px;font-size:13px;color:#69dab9}
-.pages{min-height:51px;align-items:stretch;margin-bottom:15px}
-.pages .chip{border-radius:0;padding:0 2px;min-height:50px}
-.pages .chip[aria-pressed=true]{color:#fff;background:transparent;border-bottom-color:var(--accent)}
+
 .tools{margin-bottom:12px;width:100%}
 .tools .modes{margin-right:auto}
 @container(max-width:700px){
  .shell{padding-top:0;background:#0b1019}
- .frame>header,.frame>.pages{background:#101217;margin-inline:-10px;padding-inline:14px}
+ .frame>header{background:#101217;margin-inline:-10px;padding-inline:14px}
  .frame>header{gap:6px}
  #drawerToggle{margin-left:-9px}
  header h1{font-size:17px}
  header .mark{display:block;flex:none;width:27px;height:27px;border:0;border-radius:7px;background:transparent}
  .health{font-size:11px}
  #healthButton{font-size:12px}
- .pages{gap:0;scrollbar-width:none;border-color:#30313a;scroll-snap-type:x proximity}
- .pages .chip{font-size:14px;flex:0 0 25%;scroll-snap-align:start}.pages .chip:nth-child(4){margin-right:14px}
- .pages .chip[aria-pressed=true]{border-bottom-color:#ff6871}
+
 }
 @container(max-width:360px){
  header h1{font-size:15px}
- .health{font-size:10px}.pages .chip{font-size:12px}
+ .health{font-size:10px}
  #healthButton{font-size:11px;padding-inline:8px}
  .frame>header{gap:4px}
 }
 @container(max-width:380px){.stamp{display:none}}
+
+.pages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0 0 14px;border-bottom:1px solid var(--line)}
+.pages button{min-width:0;min-height:50px;padding:8px 0;border-radius:10px 10px 0 0;border-bottom:3px solid transparent;font-size:14px;color:var(--sub);gap:8px}
+.pages button[aria-pressed=true],#healthButton[aria-pressed=true],#patrol[aria-pressed=true]{color:#c1ceff;background:#1a2643;border-color:var(--accent)}
+.pages button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+#patrol{height:44px;padding:0 12px;font-size:13px;border:1px solid var(--line);border-radius:12px;color:var(--sub)}
+@container(max-width:700px){
+ .frame>.pages{margin:0 -10px 12px;padding:0 6px;gap:2px;background:#101217}
+ .pages button{flex-direction:column;gap:5px;font-size:clamp(11px,3.2cqw,13px);min-height:60px}
+ .tools{flex-wrap:nowrap}
+ .tools .modes{max-width:none}
+ #patrol{padding:0 10px;font-size:12px}
+}
 </style><div class="shell"><div class="frame">
   <header>
    <button id="drawerToggle" type="button" aria-label="Toggle Home Assistant sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-   <img class="mark" src="/sentry_view_static/icon.png?v=6.1.1" alt="">
+   <img class="mark" src="/sentry_view_static/icon.png?v=6.2.0" alt="">
    <h1>Sentry View</h1>
    <div class="health"><i class="dot"></i><span id="count">Checking</span><span class="stamp"> · <span class="time"></span></span></div>
    <button type="button" id="healthButton" data-do="page:3">Status</button>
-  </header><div class="pages"></div>
+  </header><nav class="pages" aria-label="Sentry View"></nav>
    <div class="tools"><div class="modes"><button data-mode="live">${icon("live")}Live</button><button data-mode="hls" title="Try direct HLS playback">HLS</button><button data-mode="stills">${icon("photo")}Stills</button></div>
-    <button class="square" id="prefs" aria-label="Sentry View settings" title="Settings">${icon("settings")}</button>
+    <button id="patrol" data-do="patrol" title="Rotate cameras every 15 seconds">Patrol</button>
     <button class="square" id="full" aria-label="Toggle fullscreen" title="Toggle fullscreen">${icon("full")}</button></div>
   <div class="band"></div><div class="notice" hidden></div><div class="tools2"></div>
   <div class="main"><section class="grid" aria-label="Camera grid">
@@ -499,7 +500,7 @@ header h1{font-size:21px;font-weight:650;letter-spacing:-.6px;white-space:nowrap
   <aside><div class="tabs"><button data-tab="activity">${icon("motion")}Activity</button><button data-tab="captures">${icon("photo")}Captures</button><button class="refresh" title="Refresh activity" aria-label="Refresh activity">${icon("refresh")}</button></div>
    <div class="filter"><button data-filter="all">All</button><button data-filter="person">People</button><button data-filter="car">Cars</button></div>
    <div class="list"></div><div class="note">${icon("clock")}<span></span></div></aside>
-  </div><div class="content"></div><footer><button id="mapping">${icon("settings")}<b></b></button><span>Frigate &nbsp; / &nbsp; Home Assistant</span></footer>
+  </div><div class="content"></div><footer><b id="mapping"></b><span>Frigate &nbsp; / &nbsp; Home Assistant</span></footer>
   <dialog><div class="bar"><h2>Camera settings</h2><button class="square" aria-label="Close settings">${icon("close")}</button></div><div class="form"></div></dialog>
   </div></div>`;
   this.all(".tile").forEach((t,i)=>{
@@ -516,7 +517,7 @@ header h1{font-size:21px;font-weight:650;letter-spacing:-.6px;white-space:nowrap
    this.mode=b.dataset.mode;this.all(".tile").forEach(t=>t._key=null);this.update(true)};
   for(const b of this.all("[data-tab]"))b.onclick=()=>{this.tab=b.dataset.tab;this.drawList(true)};
   for(const b of this.all("[data-filter]"))b.onclick=()=>{this.filter=b.dataset.filter;this.drawList(true)};
-  this.q("#mapping").onclick=this.q("#prefs").onclick=()=>this.settings();
+
   this.q(".refresh").onclick=()=>this.history();
   this.q("dialog button").onclick=()=>this.q("dialog").close();
   this.q("#full").hidden=!document.fullscreenEnabled;
@@ -605,11 +606,10 @@ header h1{font-size:21px;font-weight:650;letter-spacing:-.6px;white-space:nowrap
   this.q(".health").classList.toggle("warn",ok!==total);
   this.q(".dot").classList.toggle("warn",ok!==total);
   const mapText=`Detection sensors · ${mapped}/${total} linked`;
-  if(this.q("#mapping b").textContent!==mapText)this.q("#mapping b").textContent=mapText;
+  if(this.q("#mapping").textContent!==mapText)this.q("#mapping").textContent=mapText;
   for(const b of this.all("[data-mode]"))press(b,b.dataset.mode===this.mode);
   if(changed)this.drawList();
  }
-
 
  addEvent(source,stamp){
   const at=Date.parse(stamp);
@@ -670,25 +670,18 @@ header h1{font-size:21px;font-weight:650;letter-spacing:-.6px;white-space:nowrap
  }
 }
 
-
 const esc=v=>String(v??"").replace(/[<>&"']/g,ch=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;","'":"&#39;"}[ch]));
 const num=x=>x!=null&&x!==""&&Number.isFinite(Number(x))?Number(x):null;
 const limit=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
 const day=86400000,hour=3600000;
 const date=t=>new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short"});
 const title=x=>String(x).replaceAll("_"," ").replace(/^./,c=>c.toUpperCase());
-const tabs=["Overview","Events","Analytics","System","Controls","Playback"];
+const tabs=[[0,"Cameras","grid"],[5,"Playback","playback"],[1,"Events","motion"],[2,"Analytics","chart"],[4,"Settings","settings"]];
 let alertsID,statsID,logID,mqttID,diskIDGlobal;
 const validEvent=id=>/^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/.test(id||"");
 const fmt=(n,unit="",digits=1)=>num(n)===null?"—":Number(Number(n).toFixed(digits))+unit;
 const button=(act,txt,selected=false,disabled=false)=>`<button class="chip" data-do="${esc(act)}" aria-pressed="${selected}" ${disabled?"disabled":""}>${esc(txt)}</button>`;
 const card=(label,value,detail="")=>`<div class="measure"><small>${esc(label)}</small><strong>${esc(value)}</strong>${detail?`<small>${esc(detail)}</small>`:""}</div>`;
-
-
-
-
-
-
 
 // Recording playback uses HA's authenticated Frigate media browser. All media IDs come from the browser.
 class RecordingDesk {
@@ -1083,13 +1076,9 @@ class SentryView extends SentryViewBase {
   }
  }
 
-
  disconnectedCallback(){this.release();this.clearFrames();super.disconnectedCallback()}
 
  setConfig(c){
-
-
-
 
   if(!Array.isArray(c.cameras)||c.cameras.length!==4||new Set(c.cameras.map(x=>x.entity)).size!==4)throw Error("Set four distinct camera entities in Settings.");
   this.release();this.playPrefs=null;this.clearFrames();
@@ -1255,7 +1244,7 @@ class SentryView extends SentryViewBase {
     v?.error?"Media error "+v.error.code:"",t._caps?"Offered "+t._caps:"",t._statusHA,t._playError,t._reason].filter(Boolean).join(" · ");
    return '<p><strong>'+esc(this.name(i))+'</strong> · '+esc(state)+'</p><p>'+esc(details)+'</p><div class="wrap">'+button("focus:"+i,"Enlarge")+button("direct:"+i,"Open in Home Assistant")+'</div>';
   }).join("");
-  this.modal("Stream check · 6.1.1","<p>HLS bypasses WebRTC. Enlarging one camera keeps the other three running. Select All cameras to restore the grid. LIVE requires advancing video. A timestamped still is a backup image.</p>"+info);
+  this.modal("Stream check · 6.2.0","<p>HLS bypasses WebRTC. Enlarging one camera keeps the other three running. Select All cameras to restore the grid. LIVE requires advancing video. A timestamped still is a backup image.</p>"+info);
  }
  async startLive(t,id){
   t._hlsTried=true;t._native=false;t._track=null;
@@ -1352,7 +1341,7 @@ class SentryView extends SentryViewBase {
  isDark(){return this.val("sun.sun")==="below_horizon"}
  render(){
   super.render();
-  this.q(".pages").innerHTML=[0,5,1,2,3,4].map(i=>button("page:"+i,tabs[i])).join("")+button("config","Settings");
+  this.q(".pages").innerHTML=tabs.map(([i,label,glyph])=>`<button type="button" data-do="page:${i}">${icon(glyph)}${label}</button>`).join("");
   this.q("#drawerToggle").onclick=()=>this.dispatchEvent(new CustomEvent("hass-toggle-menu",{detail:{},bubbles:true,composed:true}));
   this.q(".frame").addEventListener("click",e=>{
    const btn=e.target.closest("[data-do]");if(btn&&!btn.disabled)this.action(btn.dataset.do);
@@ -1420,7 +1409,7 @@ class SentryView extends SentryViewBase {
  }
  watch(i){this.patrol=false;this.autoUntil=0;this.page=0;this.setFeedVisibility();this.focusCamera(i)}
  go(n){
-  if(!Number.isInteger(n)||n<0||n>=tabs.length)return;
+  if(n!==3&&!tabs.some(([id])=>id===n))return;
   if(this.page===0&&n!==0)this.leftOverviewAt=Date.now();
   if(this.page!==0&&n===0&&this.leftOverviewAt){
    const elapsed=Date.now()-this.leftOverviewAt;
@@ -1429,8 +1418,6 @@ class SentryView extends SentryViewBase {
    this.leftOverviewAt=0;
   }
   this.page=n;
-  const nav=this.q(".pages"),active=nav.querySelector('[data-do="page:'+n+'"]');
-  if(active&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft+=active.getBoundingClientRect().left-nav.getBoundingClientRect().left-(nav.clientWidth-active.offsetWidth)/2;
   this.lastBody=null;this.update(true);
   if(this.showFeeds())this.transform();
   if([2,3].includes(n)&&(!this.stats||Date.now()-this.lastPull>120000)&&!this.loading)this.pull();
@@ -1450,7 +1437,7 @@ class SentryView extends SentryViewBase {
    if(a==="check")return this.streamInfo();
    if(a==="focus"){this.q("dialog").close();return this.watch(i)}
    if(a==="direct"){this.q("dialog").close();return this.more(this.rows[i].id)}
-   if(a==="archive")return this.archive();
+   if(a==="page"&&i===5)return this.archive();
    if(a==="page")return this.go(i);
    if(a==="view")return this.watch(i);
    if(a==="toggle"&&v==="alert"){
@@ -1517,22 +1504,25 @@ class SentryView extends SentryViewBase {
   this.all(".pages button").forEach(b=>press(b,b.dataset.do==="page:"+p));
   this.q(".shell").classList.toggle("night",this.dim&&this.isDark());
   this.setFeedVisibility();
-  this.q(".modes").hidden=!this.showFeeds();this.q(".band").hidden=p===5;
+  this.q(".tools").hidden=!this.showFeeds();
+  press(this.q("#healthButton"),p===3);
+  press(this.q("#patrol"),this.patrol);
+  this.q("#patrol").disabled=this.rows.filter(r=>!r.empty).length<2&&!this.patrol;
+  this.q(".band").hidden=p!==3;
   const alertStatus=this.on(alertsID)?"Notifications on":this.val(alertsID)==="off"?"Notifications off":"Notifications unavailable";
   const recording=this.rows.filter(r=>this.on(r.recordings)).length;
   const recordingKnown=this.rows.filter(r=>this.val(r.recordings)!==null).length;
   const moving=this.rows.filter(r=>kinds.some(k=>this.on(r[k]))).length;
   const motionKnown=this.rows.filter(r=>kinds.some(k=>this.val(r[k])!==null)).length;
-  const mqtt=this.val(mqttID);
-  this.put(".band",button("page:4",alertStatus,this.on(alertsID))+button("page:4","Recording enabled · "+(recordingKnown?recording+"/"+recordingKnown:"—"))+button("page:1", "Detections · "+(motionKnown?moving+" active":"—"),moving>0)+button("page:3",mqtt==="on"?(this.fresh()?"MQTT · Online":"MQTT · Check stats"):mqtt==="off"?"Frigate · Offline":"Frigate status"));
+  if(p===3)this.put(".band",button("page:4",alertStatus,this.on(alertsID))+button("page:4","Recording enabled · "+(recordingKnown?recording+"/"+recordingKnown:"—"))+button("page:1","Detections · "+(motionKnown?moving+" active":"—"),moving>0));
   const notice=this.q(".notice");
   const warnings=persons.map(i=>button("view:"+i,"Person detected · "+this.name(i)));
   if(this.val(mqttID)==="off")warnings.push("Frigate MQTT offline");
   notice.hidden=!warnings.length;this.put(".notice",warnings.join(" "));
-  let controls=p===0?button("archive","Playback",true)+button("patrol","Patrol · 15 s",this.patrol)+button("auto","Auto focus",this.auto):"";
+  let controls="";
   if(this.showFeeds()&&focus>=0)controls+=button("zoom:-1","−",false,this.zoom<=1)+button("zoom:0",this.zoom+"× · Reset")+button("zoom:1","+",false,this.zoom>=4)+button("sound:"+focus,"Player & audio");
-  
-  if(p===0)controls+=button("check","Stream check");this.put(".tools2",controls);this.q(".tools2").hidden=!controls;
+
+  this.put(".tools2",controls);this.q(".tools2").hidden=!controls;
   if(p===5){
    if(this.rows.every(r=>r.empty)){this.put(".content",'<section class="panel"><h2>Playback</h2><p>Add a camera to browse recordings.</p>'+button("config","Add camera")+'</section>');return}
    if(!this.desk){
@@ -1562,15 +1552,14 @@ class SentryView extends SentryViewBase {
  thumb(e){return `<img alt="" loading="lazy" data-thumb="${esc(e.pic||"/api/frigate/notifications/"+e.id+"/thumbnail.jpg")}">`}
  overview(){
   const last=this.log().find(e=>e.kind==="person")||this.images().find(e=>e.kind==="person");
-  return `<div class="summary2">${last?`<button class="last" data-do="${last.pic?"capture":"photo"}:${esc(last.id)}">${this.thumb(last)}<span>Latest person · ${esc(this.name(last.i))}<small>${date(last.time)} · ${time(last.time,true)}</small></span></button>`:""}${this.rows.map((r,i)=>card(this.name(i),kinds.filter(k=>this.on(r[k])).map(k=>labels[k]).join(" + ")||(kinds.every(k=>this.val(r[k])==="off")?"Quiet":"—"),"Person / car occupancy")).join("")}</div>`;
+  return `<div class="summary2">${last?`<button class="last" data-do="${last.pic?"capture":"photo"}:${esc(last.id)}">${this.thumb(last)}<span>Latest person · ${esc(this.name(last.i))}<small>${date(last.time)} · ${time(last.time,true)}</small></span></button>`:""}${this.rows.map((r,i)=>r.empty?"":card(this.name(i),kinds.filter(k=>this.on(r[k])).map(k=>labels[k]).join(" + ")||(kinds.every(k=>this.val(r[k])==="off")?"Quiet":"—"),"Person / car occupancy")).join("")}</div>`;
  }
  eventView(){
   const filter=e=>(this.filterCam==="all"||e.i===Number(this.filterCam))&&(this.filterKind==="all"||e.kind===this.filterKind);
   const picker=(key,opts)=>`<select aria-label="${key}" data-choice="${key}">${opts.map(([v,n])=>`<option value="${esc(v)}" ${this[key]===String(v)?"selected":""}>${esc(n)}</option>`).join("")}</select>`;
   const events=this.log(),gallery=list=>`<div class="gallery">${list.filter(filter).map(e=>`<article class="photo"><button class="shot" data-do="${e.pic?"capture":"photo"}:${esc(e.id)}">${this.thumb(e)}</button><h3>${esc(title(e.kind))} · ${esc(this.name(e.i))}</h3><small>${date(e.time)} · ${time(e.time,true)} ${esc((e.zones||[]).join(" · "))}</small><div class="wrap">${button("view:"+e.i,"Camera")}${e.pic?"":button("clip:"+e.id,e.clip?"Play clip":e.done?"Check clip":"Try live clip")}</div></article>`).join("")||'<p>No matching images or events yet.</p>'}</div>`;
-  return `<div class="head2"><h2>Events</h2>${button("archive","Playback",true)}${picker("filterCam",[["all","All cameras"],...this.rows.map((r,i)=>[i,this.name(i)])])}${picker("filterKind",[["all","All objects"],...kinds.filter(k=>k!=="motion").map(k=>[k,labels[k]])])}</div><p>${events.length?"Latest 48 tracked objects · Clips depend on recordings and retention.":"Wait for a new Frigate event to populate the clip list."}</p>${events.length?gallery(events):""}<h2>Latest captures</h2><p>One image per camera and object type</p>${gallery(this.images())}`;
+  return `<div class="head2"><h2>Events</h2>${picker("filterCam",[["all","All cameras"],...this.rows.flatMap((r,i)=>r.empty?[]:[[i,this.name(i)]])])}${picker("filterKind",[["all","All objects"],...kinds.filter(k=>k!=="motion").map(k=>[k,labels[k]])])}</div><p>${events.length?"Latest 48 tracked objects · Clips depend on recordings and retention.":"Wait for a new Frigate event to populate the clip list."}</p>${events.length?gallery(events):""}<h2>Latest captures</h2><p>One image per camera and object type</p>${gallery(this.images())}`;
  }
-
 
  async pull(){
   if(this.loading)return;const token=++this.statKey;
@@ -1679,7 +1668,7 @@ class SentryView extends SentryViewBase {
    if(num(data.fps)===null)return "Matched · no FPS value";
    return Number(data.fps)===0?"Matched · 0 FPS":"Matched";
   };
-  return `<div class="head2"><h2>Frigate ${esc(a.version||this.get("update.frigate_server")?.attributes?.installed_version||"")}</h2>${button("refresh","Refresh history",false,this.loading)}</div>
+  return `<div class="head2"><h2>Frigate ${esc(a.version||this.get("update.frigate_server")?.attributes?.installed_version||"")}</h2>${button("check","Stream check")}${button("refresh","Refresh history",false,this.loading)}</div>
    <p>Storage covers the whole filesystem containing recordings. Time to full assumes the same net usage continues. Retention cleanup can change this estimate.</p>
    <section class="panel"><h3>MQTT diagnostics</h3>
    <p>${prefix}/available · ${mqtt==="on"?"Online":mqtt==="off"?"Offline or stopped":"No status"}</p>
@@ -1697,7 +1686,10 @@ class SentryView extends SentryViewBase {
  }
  controls(){
   const enabled=this.on(alertsID),ready=["on","off"].includes(this.val(alertsID));
-  return `<section class="panel phonePanel"><div><h2>Phone notifications</h2>
+  return `<section class="panel"><div class="head2"><h2>Camera setup</h2>${button("config","Manage cameras")}</div>
+   <p>${this.rows.filter(r=>!r.empty).length} of 4 slots assigned · Camera selection, notifications and MQTT</p>
+   <div class="wrap">${button("auto","Auto focus",this.auto)}${button("dim","Dim at sunset",this.dim)}</div></section>
+   <section class="panel phonePanel"><div><h2>Phone notifications</h2>
     <p>${ready?"Person and car detections on all listed cameras.":"Check the Sentry View integration in Home Assistant."}</p></div>
     <button type="button" class="phoneSwitch" role="switch" aria-checked="${enabled}" aria-label="Phone notifications" data-do="toggle:alert" ${ready?"":"disabled"}>
     ${ready?(enabled?"Enabled":"Disabled"):"Unavailable"}<span></span></button></section>
@@ -1706,7 +1698,7 @@ class SentryView extends SentryViewBase {
     const id=switchId(r,k),v=id?this.val(id):null;
     return button("switch:"+i+":"+k,title(k)+" · "+(v||"—"),v==="on",!v)
    }).join("")}</div></div>`).join("")}</section>
-   <div class="wrap">${button("dim","Dim at sunset",this.dim)}${button("config","Manage cameras")}</div>`;
+`;
  }
  settings(focusSlot=-1){
   if(!this.h.user?.is_admin)return this.message("Settings","Only administrators can change shared settings.");
@@ -1817,19 +1809,12 @@ class SentryView extends SentryViewBase {
     await this.h.callWS({type:"sentry_view/save",settings:out,revision});
     this.q("dialog").close();
     await this.panelHost.refresh();
-   
-
-
-
-
-
 
    }catch(e){result.textContent=e.message||String(e)}finally{make.disabled=false}
    result.scrollIntoView({block:"nearest"});
   };
  }
 }
-
 
 customElements.define(tag,SentryView);
 class SentryViewPanel extends HTMLElement {
@@ -1891,7 +1876,6 @@ are derived from the HLS library for video.js (https://github.com/videojs/videoj
 
 That work is also covered by the Apache 2 License, following copyright:
 Copyright (c) 2013-2015 Brightcove
-
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
