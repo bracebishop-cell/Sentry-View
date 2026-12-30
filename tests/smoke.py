@@ -58,7 +58,10 @@ async def run():
             assert len(e.runtime_data.ids) == 5
             assert e.title == "Sentry View"
             original_ids = e.runtime_data.ids.copy()
-            assert all(v.split(".")[1].startswith("sentry_view_") for v in original_ids.values())
+            assert all(
+                v.split(".")[1].startswith("sentry_view_")
+                for v in original_ids.values()
+            )
             from types import SimpleNamespace
             from homeassistant.core import callback
 
@@ -110,6 +113,111 @@ async def run():
                 and e.runtime_data.cfg["still_seconds"] == 22
                 and e.runtime_data.alerts
             )
+            assert await h.config_entries.async_unload(e.entry_id)
+            from types import MappingProxyType
+            from custom_components.sentry_view.discovery import (
+                discover,
+                panel_settings,
+                initial_settings,
+            )
+            from custom_components.sentry_view.settings import defaults, empty_slot
+
+            recorder = config_entries.ConfigEntry(
+                domain="frigate",
+                title="Test recorder",
+                source="user",
+                data={},
+                options={},
+                unique_id="test",
+                version=1,
+                minor_version=1,
+                subentries_data=None,
+                discovery_keys=MappingProxyType({}),
+            )
+            registry = entity_registry.async_get(h)
+
+            def register(domain, kind, key, suggested, disabled=False):
+                return registry.async_get_or_create(
+                    domain,
+                    "frigate",
+                    f"{recorder.entry_id}:{kind}:{key}",
+                    config_entry=recorder,
+                    suggested_object_id=suggested,
+                    disabled_by=entity_registry.RegistryEntryDisabler.USER
+                    if disabled
+                    else None,
+                )
+
+            # Register an offline fixture without starting a real Frigate service.
+            h.config_entries._entries[recorder.entry_id] = recorder
+            h.config_entries.async_update_entry(e, options={"settings": defaults()})
+            assert await h.config_entries.async_setup(e.entry_id)
+            rt = e.runtime_data
+            assert rt.auto_pending
+            keys = ["porch", "gate", "shed", "yard", "extra", "disabled"]
+            h.data["frigate"] = {
+                recorder.entry_id: {
+                    "config": {
+                        "mqtt": {
+                            "topic_prefix": "site/video",
+                            "password": "private",
+                        },
+                        "cameras": {k: {} for k in keys},
+                    }
+                }
+            }
+            for key in keys:
+                register("camera", "camera", key, "alias_" + key, key == "disabled")
+            register("camera", "camera", "birdseye", "birdseye")
+            register(
+                "binary_sensor", "occupancy_sensor", "gate_person", "renamed_person"
+            )
+            register("binary_sensor", "occupancy_sensor", "gate_car", "renamed_car")
+            register("switch", "switch", "gate_recordings", "renamed_switch")
+            groups = discover(h)
+            assert "private" not in json.dumps(groups)
+            assert len(groups) == 1 and len(groups[0]["cameras"]) == 5, groups
+            assert initial_settings(defaults(), groups * 2) is None
+            await rt.refresh()
+            assert rt.cfg["prefix"] == "site/video" and not rt.alerts
+            assert list(rt.cameras) == keys[:4]
+            assert initial_settings(rt.cfg, groups) is None
+            gate = panel_settings(rt.cfg, groups)["cameras"][1]
+            assert gate["entity"] == "camera.alias_gate" and gate["key"] == "gate"
+            assert (
+                gate["person"] == "binary_sensor.renamed_person"
+                and gate["car"] == "binary_sensor.renamed_car"
+            )
+            assert gate["switches"]["recordings"] == "switch.renamed_switch"
+            await rt.apply(
+                {
+                    **rt.cfg,
+                    "phone": "notify.mobile_app_demo",
+                    "cameras": [empty_slot(0), *rt.cfg["cameras"][1:]],
+                }
+            )
+            await h.config_entries.async_reload(e.entry_id)
+            rt = e.runtime_data
+            await rt.refresh()
+            assert rt.cfg["cameras"][0]["empty"] and "porch" not in rt.cameras
+            await h.services.async_call(
+                "switch", "turn_on", {"entity_id": rt.ids["alerts"]}, blocking=True
+            )
+            for key in ["porch", "gate"]:
+                rt.event(
+                    {
+                        "type": "new",
+                        "after": {**obj, "camera": key, "id": "event-" + key},
+                    }
+                )
+            await h.async_block_till_done()
+            assert (
+                len(delivered) == 2
+                and delivered[-1]["data"]["url"] == "/sentry-view?camera=1"
+            )
+            await rt.apply({**rt.cfg, "cameras": [empty_slot(i) for i in range(4)]})
+            await h.config_entries.async_reload(e.entry_id)
+            assert not e.runtime_data.cameras and not e.runtime_data.alerts
             assert await h.config_entries.async_unload(e.entry_id)
             print("PASS")
         finally:

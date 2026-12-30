@@ -1,5 +1,9 @@
 # Changelog
 
+## [6.1.0](releases/v6.1.0.md)
+
+Discover Frigate cameras automatically and manage each of the four dashboard slots in Settings.
+
 ## [6.0.4](releases/v6.0.4.md)
 
 Restored the eye logo beside the sidebar button on phones.

@@ -10,7 +10,8 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
-from .settings import DOMAIN, PATH, SIGNAL
+from .discovery import discover, initial_settings
+from .settings import DOMAIN, PATH, SIGNAL, defaults
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -56,7 +57,7 @@ class Runtime:
 
     @property
     def cameras(self):
-        return {c["key"]: c["name"] for c in self.cfg["cameras"]}
+        return {c["key"]: c["name"] for c in self.cfg["cameras"] if not c.get("empty")}
 
     def update(self, **changes):
         self.hass.config_entries.async_update_entry(
@@ -69,10 +70,26 @@ class Runtime:
 
     async def start(self):
         self.events = (await self.store.async_load() or [])[:48]
+        self.auto_pending = (
+            not self.entry.options.get("discovery_done")
+            and self.cfg["cameras"] == defaults()["cameras"]
+        )
+        if self.auto_pending:
+            self.try_discovery()
         self.cancel = async_track_time_interval(
             self.hass, self.refresh, timedelta(seconds=30)
         )
         self.hass.async_create_task(self.refresh())
+
+    def try_discovery(self):
+        cfg = initial_settings(self.cfg, discover(self.hass))
+        if cfg is None:
+            return
+        self.auto_pending = False
+        self.disconnect()
+        self.update(
+            settings=cfg, revision=self.revision + 1, discovery_done=True, alerts=False
+        )
 
     def disconnect(self):
         while self.unsubs:
@@ -87,18 +104,25 @@ class Runtime:
         await self.store.async_save(self.events)
 
     async def apply(self, cfg):
-        reset = cfg["prefix"] != self.cfg["prefix"] or set(self.cameras) != {
-            c["key"] for c in cfg["cameras"]
-        }
+        self.auto_pending = False
+        new_keys = {c["key"] for c in cfg["cameras"] if not c.get("empty")}
+        new_prefix = cfg["prefix"] != self.cfg["prefix"]
+        reset = new_prefix or set(self.cameras) != new_keys
         if reset:
             self.disconnect()
-            self.events = []
-            self.sent = []
+            self.events = (
+                []
+                if new_prefix
+                else [event for event in self.events if event["cam"] in new_keys]
+            )
+            if new_prefix:
+                self.sent = []
             self.store.async_delay_save(lambda: self.events, 1)
         self.update(
             settings=cfg,
+            discovery_done=True,
             revision=self.revision + 1,
-            alerts=self.alerts and cfg["phone"] == self.cfg["phone"],
+            alerts=bool(new_keys) and self.alerts and cfg["phone"] == self.cfg["phone"],
         )
         if reset:
             await self.refresh()
@@ -106,6 +130,8 @@ class Runtime:
     async def refresh(self, now=None):
         if not self.active or self.connecting:
             return
+        if self.auto_pending:
+            self.try_discovery()
         if self.stats and dt_util.utcnow().timestamp() - self.stats["_time"] >= 300:
             self.stats = {}
             self.publish()
@@ -260,7 +286,12 @@ class Runtime:
         ):
             return
         eid = item["id"]
-        live = f"/{PATH}?camera={list(self.cameras).index(item['cam'])}"
+        slot = next(
+            i
+            for i, c in enumerate(self.cfg["cameras"])
+            if c["key"] == item["cam"] and not c.get("empty")
+        )
+        live = f"/{PATH}?camera={slot}"
         payload = dict(
             title=f"{item['kind'].title()} · {self.cameras[item['cam']]}",
             message=dt_util.now().strftime("%H:%M:%S"),
@@ -272,9 +303,7 @@ class Runtime:
                 ttl=120,
                 actions=[
                     dict(action="URI", title="View live", uri=live),
-                    dict(
-                        action="URI", title="Play clip", uri=f"/{PATH}?clip={eid}"
-                    ),
+                    dict(action="URI", title="Play clip", uri=f"/{PATH}?clip={eid}"),
                 ],
             ),
         )

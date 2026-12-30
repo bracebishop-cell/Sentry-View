@@ -6,6 +6,7 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import callback
 from .settings import DOMAIN, PATH, VERSION, validate
 from .runtime import Runtime
+from .discovery import discover, panel_settings
 
 PLATFORMS = ["sensor", "binary_sensor", "switch"]
 URL = f"/sentry_view_static/panel-{VERSION}.js"
@@ -29,6 +30,7 @@ async def async_setup(hass, config):
         ]
     )
     websocket_api.async_register_command(hass, read)
+    websocket_api.async_register_command(hass, scan)
     websocket_api.async_register_command(hass, save)
     return True
 
@@ -64,6 +66,13 @@ async def async_remove_entry(hass, entry):
     await Runtime(hass, entry).store.async_remove()
 
 
+@websocket_api.websocket_command({"type": DOMAIN + "/discover"})
+@websocket_api.require_admin
+@callback
+def scan(hass, connection, msg):
+    connection.send_result(msg["id"], discover(hass))
+
+
 @websocket_api.websocket_command({"type": DOMAIN + "/read"})
 @callback
 def read(hass, connection, msg):
@@ -71,7 +80,8 @@ def read(hass, connection, msg):
     if not rt:
         connection.send_error(msg["id"], "not_ready", "Sentry View is loading")
         return
-    cfg = dict(rt.cfg)
+    groups = discover(hass)
+    cfg = panel_settings(rt.cfg, groups)
     if not connection.user.is_admin:
         cfg.pop("phone", None)
     connection.send_result(

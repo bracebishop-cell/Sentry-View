@@ -4,14 +4,14 @@
     "step": {
       "user": {
         "title": "Sentry View",
-        "description": "Paste settings JSON to configure four cameras, or leave blank and choose cameras in the sidebar. Phone alerts start off.",
+        "description": "Leave blank to discover up to four cameras from Frigate. Manage cameras later in Sentry View settings. Phone alerts start off.",
         "data": {
           "settings": "Settings JSON (optional)"
         }
       }
     },
     "error": {
-      "invalid": "Check the settings JSON, four distinct camera entities and Frigate keys."
+      "invalid": "Check the settings JSON, camera entities and Frigate keys."
     },
     "abort": {
       "single_instance_allowed": "Sentry View is already configured.",

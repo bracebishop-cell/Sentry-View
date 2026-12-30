@@ -4,8 +4,17 @@ import re
 
 DOMAIN = "sentry_view"
 PATH = "sentry-view"
-VERSION = "6.0.4"
+VERSION = "6.1.0"
 SIGNAL = DOMAIN + "_update"
+
+
+def empty_slot(index):
+    return dict(
+        empty=True,
+        name="Empty slot",
+        key=f"__sentry_empty_{index}",
+        entity=f"camera.sentry_view_empty_{index}",
+    )
 
 
 def validate(raw):
@@ -27,6 +36,9 @@ def validate(raw):
     for c in cameras:
         if not isinstance(c, dict):
             raise ValueError("Invalid camera")
+        if c.get("empty") is True:
+            out.append(empty_slot(len(out)))
+            continue
         item = dict(
             name=field(c.get("name"), r"[^<>\x00-\x1f]{1,64}", "camera name"),
             key=field(c.get("key"), r"[a-zA-Z0-9_-]+", "Frigate key"),

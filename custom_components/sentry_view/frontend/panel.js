@@ -1,4 +1,4 @@
-// Sentry View 6.0.4 · Home Assistant
+// Sentry View 6.1.0 · Home Assistant
 // Sidebar integration. Dashboard configuration is stored in the Home Assistant config entry.
 (() => {
 "use strict";
@@ -42,6 +42,7 @@ const press=(el,on)=>el.setAttribute("aria-pressed",String(on));
 const time=(stamp,sec=false)=>new Date(stamp).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",...(sec?{second:"2-digit"}:{})});
 function resolveCamera(config,h,ids) {
   const requested=config.entity;
+  if(config.empty)return requested;
   if(h.states[requested])return requested;
   const match=ids.filter(id=>id.startsWith("camera.")&&
     [clean(idpart(id)),clean(h.states[id].attributes?.friendly_name)].includes(clean(idpart(requested))));
@@ -50,16 +51,18 @@ function resolveCamera(config,h,ids) {
   return frigate.length===1?frigate[0]:requested;
 }
 function links(config,id,h,ids){
+  if(config.empty)return {id,empty:true,images:[]};
   const device=h.entities?.[id]?.device_id;
   const same=other=>device && h.entities?.[other]?.device_id===device;
   const bases=[...new Set([idpart(id),slug(h.states[id]?.attributes?.friendly_name),idpart(config.entity)].filter(Boolean))];
-  const out={id,images:[]};
+  const out={id,images:[],switches:config.switches};
   for(const [key,endings] of Object.entries(attrs)){
     const domain=key==="recordings"?"switch.":"binary_sensor.";
     const sameMatches=ids.filter(e=>same(e)&&e.startsWith(domain)&&endings.some(t=>e.endsWith("_"+t)));
     const exact=bases.flatMap(b=>endings.map(t=>domain+b+"_"+t)).find(e=>h.states[e]&&(!device||!h.entities?.[e]?.device_id||same(e)));
     out[key]=config[key]===false?null:config[key]||exact||(sameMatches.length===1?sameMatches[0]:null);
   }
+  if(config.switches)out.recordings=config.switches.recordings||null;
   for(const e of ids.filter(e=>e.startsWith("image."))){
     const base=bases.find(b=>e.startsWith("image."+b+"_"));
     if(device&&h.entities?.[e]?.device_id?!same(e):!base)continue;
@@ -68,6 +71,7 @@ function links(config,id,h,ids){
   }
   return out;
 }
+const switchId=(r,k)=>r.empty?null:r.switches?r.switches[k]||null:"switch."+idpart(r.id)+"_"+k;
 class SentryViewBase extends HTMLElement{
  constructor(){
   super();this.attachShadow({mode:"open"});
@@ -291,6 +295,16 @@ td,th{border-bottom:1px solid var(--line);padding:12px 15px 12px 0}
 th{color:var(--sub);font-weight:500;font-size:12px}
 .gauge{background:#2a3546;height:6px;border-radius:6px;overflow:hidden;margin:6px 0}
 .gauge i{height:100%;display:block;background:var(--accent)}.gauge i.hot{background:#ff9971}
+.form .cameraSave{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;background:#121b29;padding:6px;border-radius:12px;gap:8px}
+.form .cameraSave .action{margin:0;flex-shrink:0}
+.cameraSlots{display:grid;gap:9px;margin:12px 0}
+.slotBox{background:#111b29;border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0;overflow-wrap:anywhere}
+.slotBox.selected{border-color:var(--accent)}
+.slotActions{display:flex;align-items:center;gap:8px;margin:8px 0 0}
+.slotActions select{flex:1;min-width:0;max-width:100%;height:44px;padding:0 8px}
+.slotActions .removeCamera{color:#ffa6ae;min-height:44px;padding:0 6px}
+.form .slotBox details{border:0;padding:8px 0 0}
+.slotBox summary{cursor:pointer}
 .form details{padding:6px 0 10px;border-bottom:1px solid var(--line)}
 .form input{border-radius:9px;border:1px solid #344256;background:#0f1824;width:100%;display:block;padding:10px;color:var(--text);font-size:14px}
 .form summary{color:var(--text);font-size:14px}.form .action{margin:10px 6px 0 0}.form select{font-size:14px}
@@ -469,7 +483,7 @@ header h1{font-size:21px;font-weight:650;letter-spacing:-.6px;white-space:nowrap
 </style><div class="shell"><div class="frame">
   <header>
    <button id="drawerToggle" type="button" aria-label="Toggle Home Assistant sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-   <img class="mark" src="/sentry_view_static/icon.png?v=6.0.4" alt="">
+   <img class="mark" src="/sentry_view_static/icon.png?v=6.1.0" alt="">
    <h1>Sentry View</h1>
    <div class="health"><i class="dot"></i><span id="count">Checking</span><span class="stamp"> · <span class="time"></span></span></div>
    <button type="button" id="healthButton" data-do="page:3">Status</button>
@@ -493,7 +507,7 @@ header h1{font-size:21px;font-weight:650;letter-spacing:-.6px;white-space:nowrap
   </div></div>`;
   this.all(".tile").forEach((t,i)=>{
     t.querySelector(".caption").textContent=this.name(i);
-    t.querySelector(".open").onclick=()=>{if(!this.h?.states[this.rows[i]?.id])this.settings();else this.watch(this.focusIndex===i?-1:i)};
+    t.querySelector(".open").onclick=()=>{if(this.cfg.cameras[i].empty||!this.h?.states[this.rows[i]?.id])this.settings(i);else this.watch(this.focusIndex===i?-1:i)};
   });
   for(const b of this.all("[data-mode]"))b.onclick=()=>{if(this.mode===b.dataset.mode&&this.mode!=="stills"){
     for(const t of this.all(".tile")){
@@ -517,6 +531,7 @@ header h1{font-size:21px;font-weight:650;letter-spacing:-.6px;white-space:nowrap
   this.focusIndex=i;this.q(".grid").classList.toggle("focus",i>=0);
   const nav=this.q(".nav");nav.hidden=i<0;nav.replaceChildren();
   if(i>=0)for(let j=-1;j<this.rows.length;j++){
+    if(j>=0&&this.rows[j].empty)continue;
     const b=document.createElement("button");b.textContent=j<0?"All cameras":this.name(j);press(b,i===j);
     b.onclick=()=>this.watch(j);nav.append(b);
   }
@@ -540,7 +555,7 @@ header h1{font-size:21px;font-weight:650;letter-spacing:-.6px;white-space:nowrap
   let ok=0,mapped=0,changed=force;
   const tiles=this.all(".tile");
   for(const [i,r] of this.rows.entries()){
-   const t=tiles[i],camera=states[r.id],slot=t.querySelector(".feed"),ready=available(camera);
+   const t=tiles[i],camera=r.empty?null:states[r.id],slot=t.querySelector(".feed"),ready=available(camera);
    // Enlarge by CSS, retaining all four connected players and their original DOM order.
    t.classList.toggle("primaryFeed",this.focusIndex===i);
    t.classList.toggle("smallFeed",this.focusIndex>=0&&this.focusIndex!==i);
@@ -562,7 +577,7 @@ header h1{font-size:21px;font-weight:650;letter-spacing:-.6px;white-space:nowrap
     if(player.localName==="ha-camera-stream")player.stateObj=camera;
     player.hass=h;
    }
-   const status=!camera?"Tap to choose camera\n"+r.id:!ready?"Camera • "+camera.state:this.mode!=="stills"?"":this.failed||t._err?"Could not load the picture card":!this.helpers?"Loading…":"";
+   const status=r.empty?"＋ Add camera":!camera?"Tap to choose camera\n"+r.id:!ready?"Camera • "+camera.state:this.mode!=="stills"?"":this.failed||t._err?"Could not load the picture card":!this.helpers?"Loading…":"";
    const active=ready?kinds.find(k=>states[r[k]]?.state==="on"):null;
    const recording=states[r.recordings]?.state;
    const key2=JSON.stringify([status,active,recording,this.focusIndex,this.mode]);
@@ -584,9 +599,9 @@ header h1{font-size:21px;font-weight:650;letter-spacing:-.6px;white-space:nowrap
    if(this.tab==="captures"&&this.rows.some(r=>r.images.some(im=>states[im.id]!==this.prev[im.id])))changed=true;
   }
   this.prev=states;
-  const total=this.rows.length;
+  const total=this.rows.filter(r=>!r.empty).length;
   const summary=ok+" / "+total+" cameras available";
-  const label=ok===total?"Live":ok===0?"Offline":ok+"/"+total;
+  const label=!total?"Setup":ok===total?"Live":ok===0?"Offline":ok+"/"+total;
   this.q("#count").textContent=label;
   this.q(".health").title=summary;
   this.q("#healthButton").setAttribute("aria-label","Status · "+summary);
@@ -683,6 +698,7 @@ class RecordingDesk {
  constructor(w,root){
   this.wall=w;this.root=root;this.q=s=>root.querySelector(s);this.all=s=>Array.from(root.querySelectorAll(s));
   const prefs=w.playPrefs??={camera:w.focusIndex>=0?w.focusIndex:0,rate:1,volume:.7,muted:true,advance:true};
+  if(w.cfg.cameras[prefs.camera]?.empty){prefs.camera=w.cfg.cameras.findIndex(x=>!x.empty);prefs.resume=null}
   this.p=prefs;this.seq=0;this.dates=[];this.hours=[];this.sources=[];this.clips=[];
   this.zone=w.h.config?.time_zone||Intl.DateTimeFormat().resolvedOptions().timeZone;
   this.dateFmt=new Intl.DateTimeFormat("en-CA",{timeZone:this.zone,year:"numeric",month:"2-digit",day:"2-digit"});
@@ -703,7 +719,7 @@ class RecordingDesk {
   this.root.innerHTML=`
    <div class="pbHead"><h2>Playback</h2><select class="pbSource" aria-label="Frigate recorder" hidden></select>
    ${tool("refresh","Refresh recordings","refresh")}${tool("live","Return to live cameras","live","Live view","pbReturn")}</div>
-   <div class="pbCams">${this.wall.cfg.cameras.map((c,i)=>`<button data-tool="cam${i}"><b>0${i+1}</b>${esc(this.wall.name(i))}</button>`).join("")}</div>
+   <div class="pbCams">${this.wall.cfg.cameras.map((c,i)=>`<button data-tool="cam${i}" ${c.empty?"disabled":""}><b>0${i+1}</b>${esc(this.wall.name(i))}</button>`).join("")}</div>
    <div class="pbLayout">
     <section class="pbDeck" aria-label="Recording player" tabindex="0">
      <div class="pbStage"><div class="pbMedia"></div><div class="pbCaption"></div><div class="pbStatus" role="status"></div></div>
@@ -1242,7 +1258,7 @@ class SentryView extends SentryViewBase {
     v?.error?"Media error "+v.error.code:"",t._caps?"Offered "+t._caps:"",t._statusHA,t._playError,t._reason].filter(Boolean).join(" · ");
    return '<p><strong>'+esc(this.name(i))+'</strong> · '+esc(state)+'</p><p>'+esc(details)+'</p><div class="wrap">'+button("focus:"+i,"Enlarge")+button("direct:"+i,"Open in Home Assistant")+'</div>';
   }).join("");
-  this.modal("Stream check · 6.0.4","<p>HLS bypasses WebRTC. Enlarging one camera keeps the other three running. Select All cameras to restore the grid. LIVE requires advancing video. A timestamped still is a backup image.</p>"+info);
+  this.modal("Stream check · 6.1.0","<p>HLS bypasses WebRTC. Enlarging one camera keeps the other three running. Select All cameras to restore the grid. LIVE requires advancing video. A timestamped still is a backup image.</p>"+info);
  }
  async startLive(t,id){
   t._hlsTried=true;t._native=false;t._track=null;
@@ -1445,7 +1461,7 @@ class SentryView extends SentryViewBase {
     await this.service("switch",this.on(alertsID)?"turn_off":"turn_on",alertsID);
    }
    if(a==="switch"){
-    const id="switch."+idpart(this.rows[i].id)+"_"+w;
+    const id=switchId(this.rows[i],w);if(!id)return;
     if(!["detect","recordings","snapshots","motion","review_alerts","review_detections"].includes(w))return;
     if(confirm(`${this.on(id)?"Disable":"Enable"} ${title(w)} on ${this.name(i)} in Frigate?`))await this.service("switch",this.on(id)?"turn_off":"turn_on",id);
    }
@@ -1494,7 +1510,7 @@ class SentryView extends SentryViewBase {
   const p=this.page,s=this.h.states,focus=this.focusIndex;
   if(this.watchSig!==this.signature||!this.relevant){
    this.watchSig=this.signature;
-   this.relevant=[...Object.values(this.cfg.bindings||{}),alertsID,statsID,logID,"sun.sun",mqttID,diskIDGlobal,"update.frigate_server",...this.rows.flatMap(r=>[r.id,...kinds.map(k=>r[k]),...r.images.map(i=>i.id),...["detect","motion","recordings","snapshots","review_alerts","review_detections"].map(k=>"switch."+idpart(r.id)+"_"+k)])].filter(Boolean);
+   this.relevant=[...Object.values(this.cfg.bindings||{}),alertsID,statsID,logID,"sun.sun",mqttID,diskIDGlobal,"update.frigate_server",...this.rows.flatMap(r=>[r.id,...kinds.map(k=>r[k]),...r.images.map(i=>i.id),...["detect","motion","recordings","snapshots","review_alerts","review_detections"].map(k=>switchId(r,k))])].filter(Boolean);
   }
   this.all(".tile").forEach((tile,i)=>{
    const ready=available(this.get(this.rows[i].id));tile.dataset.ready=ready?"yes":"no";
@@ -1521,6 +1537,7 @@ class SentryView extends SentryViewBase {
   
   if(p===0)controls+=button("check","Stream check");this.put(".tools2",controls);this.q(".tools2").hidden=!controls;
   if(p===5){
+   if(this.rows.every(r=>r.empty)){this.put(".content",'<section class="panel"><h2>Playback</h2><p>Add a camera to browse recordings.</p>'+button("config","Add camera")+'</section>');return}
    if(!this.desk){
     this.put(".content",'<section class="pbDesk"></section>');
     this.desk=new RecordingDesk(this,this.q(".pbDesk"));
@@ -1671,7 +1688,7 @@ class SentryView extends SentryViewBase {
    <p>${prefix}/available · ${mqtt==="on"?"Online":mqtt==="off"?"Offline or stopped":"No status"}</p>
    <p>${prefix}/stats · ${ok?"Received "+time(a.received||sensor.last_updated,true)+(a.sampled?" · Sampled "+time(a.sampled*1000,true):""):"Stats stale or unavailable · check the last 5 minutes and device clocks"}</p>
    ${ok&&a.prefix!==this.cfg.prefix?"<p>Check the MQTT prefix in Settings.</p>":""}
-   ${ok?this.cfg.cameras.map(c=>"<p>"+esc(c.key)+" · "+match(c)+"</p>").join(""):""}
+   ${ok?this.cfg.cameras.filter(c=>!c.empty).map(c=>"<p>"+esc(c.key)+" · "+match(c)+"</p>").join(""):""}
    <p>${prefix}/events · ${events}</p></section>
    ${this.statError?"<p>"+esc(this.statError)+"</p>":""}
    <div class="measures">${resource("cpu")}${resource("ram")}${meter("Disk used",usage,usage!=null?fmt(used," GB")+" of "+fmt(total," GB"):"Storage unavailable")}${card("Free space",fmt(free," GB"),"Recording filesystem")}${card("Time to full",remaining==null?"—":remaining<1?fmt(remaining*24," h"):fmt(remaining," days"),reason)}${card("Retention target",target==null?"Not set":fmt(target," days"),"Manual dashboard setting")}${card("Frigate uptime",uptime==null?"—":Math.floor(uptime/86400)+"d "+Math.floor(uptime/3600%24)+"h "+Math.floor(uptime/60%60)+"m","At last stats sample")}${card("Frigate MQTT",mqtt==="on"?"Online":mqtt==="off"?"Offline":"—",ok?"Stats current":"No fresh stats")}${speeds||card("Inference","—")}</div>
@@ -1688,30 +1705,90 @@ class SentryView extends SentryViewBase {
     <button type="button" class="phoneSwitch" role="switch" aria-checked="${enabled}" aria-label="Phone notifications" data-do="toggle:alert" ${ready?"":"disabled"}>
     ${ready?(enabled?"Enabled":"Disabled"):"Unavailable"}<span></span></button></section>
    <section class="panel"><h3>Frigate camera settings</h3><p>These controls change Frigate itself. Each change asks for confirmation.</p>
-   ${this.rows.map((r,i)=>`<div class="switchrow"><strong>${esc(this.name(i))}</strong><div class="wrap">${["detect","motion","recordings","snapshots","review_alerts","review_detections"].map(k=>{
-    const id="switch."+idpart(r.id)+"_"+k,v=this.val(id);
+   ${this.rows.map((r,i)=>r.empty?"":`<div class="switchrow"><strong>${esc(this.name(i))}</strong><div class="wrap">${["detect","motion","recordings","snapshots","review_alerts","review_detections"].map(k=>{
+    const id=switchId(r,k),v=id?this.val(id):null;
     return button("switch:"+i+":"+k,title(k)+" · "+(v||"—"),v==="on",!v)
    }).join("")}</div></div>`).join("")}</section>
-   <div class="wrap">${button("dim","Dim at sunset",this.dim)}${button("config","Settings")}</div>`;
+   <div class="wrap">${button("dim","Dim at sunset",this.dim)}${button("config","Manage cameras")}</div>`;
  }
- settings(){
+ settings(focusSlot=-1){
   if(!this.h.user?.is_admin)return this.message("Settings","Only administrators can change shared settings.");
   const revision=this.revision;
   const c=JSON.parse(JSON.stringify(this.cfg));
-  const f=this.modal("Sentry View settings",'<p>Changes apply to all devices. Camera entities and Frigate keys can differ. Retention is a display target only.</p>');
+  const f=this.modal("Sentry View settings",'<p>Choose up to four cameras. Removing one only clears its Sentry View slot. Save to apply on all devices.</p>');
   const input=(parent,label,obj,key,options=null)=>{
    const l=document.createElement("label");l.textContent=label;
    const el=document.createElement(options?"select":"input");
    if(options)for(const val of [...new Set([obj[key]??"",...options])])el.add(new Option(val||"Unassigned",val));
-   el.value=obj[key]??"";el.onchange=()=>{obj[key]=el.value.trim();result.replaceChildren()};l.append(el);parent.append(l);
+   el.value=obj[key]??"";el.onchange=()=>{obj[key]=el.value.trim();result.replaceChildren()};l.append(el);parent.append(l);return el;
   };
   const block=name=>{const d=document.createElement("details"),s=document.createElement("summary");s.textContent=name;d.append(s);f.append(d);return d};
   const ids=Object.keys(this.h.states).sort(),cams=ids.filter(e=>e.startsWith("camera.")),motion=ids.filter(e=>e.startsWith("binary_sensor."));
-  c.cameras.forEach((cam,i)=>{
-   const d=block((i+1)+" · "+cam.name);
-   input(d,"Display name",cam,"name");input(d,"Home Assistant camera",cam,"entity",cams);input(d,"Frigate key",cam,"key");
-   for(const k of kinds){cam[k]=cam[k]||"";input(d,labels[k]+" sensor · blank for auto",cam,k,["",...motion])}
-  });
+  const toolbar=document.createElement("div"),scan=document.createElement("button"),fill=document.createElement("button"),note=document.createElement("p"),slots=document.createElement("div");
+  scan.className=fill.className="action";scan.textContent="Rescan Frigate";fill.textContent="Fill empty slots";
+  slots.className="cameraSlots";note.setAttribute("role","status");toolbar.append(scan,fill);f.append(toolbar,note,slots);
+  let groups=[],found=[],active=focusSlot;
+  const empty=i=>({empty:true,name:"Empty slot",entity:"camera.sentry_view_empty_"+i,key:"__sentry_empty_"+i});
+  const assigned=()=>c.cameras.filter(cam=>!cam.empty);
+  const used=cam=>assigned().some(other=>other.entity===cam.entity||other.key===cam.key);
+  function place(i,pick){
+   const group=groups.find(g=>g.cameras.includes(pick));
+   if(group?.prefix&&c.prefix==="frigate"&&assigned().every(other=>group.cameras.some(x=>x.entity===other.entity))){
+    c.prefix=group.prefix;prefixField.value=c.prefix;
+   }
+   c.cameras[i]={...pick};
+  }
+  const draw=()=>{
+   slots.replaceChildren();
+   fill.disabled=groups.length!==1||!c.cameras.some(x=>x.empty)||!found.some(x=>!used(x));
+   c.cameras.forEach((cam,i)=>{
+    const box=document.createElement("section"),heading=document.createElement("strong"),row=document.createElement("div");
+    heading.textContent=(i+1)+" · "+cam.name;
+    box.className="slotBox";box.classList.toggle("selected",i===active);row.className="slotActions";
+    const picker=document.createElement("select"),verb=cam.empty?"Add camera":"Replace camera";
+    picker.setAttribute("aria-label",verb+" in slot "+(i+1));picker.add(new Option(verb+"…",""));
+    for(const x of found)if(!used(x))picker.add(new Option(x.name+" · "+x.entity,x.entity));
+    for(const id of cams)if(!found.some(x=>x.entity===id)&&!assigned().some(x=>x.entity===id))picker.add(new Option("Manual · "+id,id));
+    picker.onchange=()=>{
+     const id=picker.value;if(!id)return;
+     active=i;
+     const pick=found.find(x=>x.entity===id);
+     if(pick)place(i,pick);
+     else c.cameras[i]={name:this.h.states[id]?.attributes?.friendly_name||idpart(id),entity:id,key:this.h.states[id]?.attributes?.camera_name||idpart(id)};
+     draw();
+     if(!pick)slots.children[i].querySelector("details").open=true;
+    };
+    row.append(picker);box.append(heading,row);slots.append(box);
+    if(!cam.empty){
+     const remove=document.createElement("button");remove.textContent="Remove";remove.className="removeCamera";
+     remove.onclick=()=>{c.cameras[i]=empty(i);active=i;draw()};
+     row.append(remove);
+     const d=document.createElement("details"),summary=document.createElement("summary");
+     summary.textContent=cam.entity+" · Edit details";d.append(summary);box.append(d);
+     input(d,"Display name",cam,"name");input(d,"Frigate key",cam,"key");
+     for(const k of kinds){cam[k]=cam[k]||"";input(d,labels[k]+" sensor · blank for auto",cam,k,["",...motion])}
+    }
+   });
+  };
+  fill.onclick=()=>{
+   for(const pick of found){
+    const i=c.cameras.findIndex(x=>x.empty);
+    if(i<0)break;
+    if(!used(pick))place(i,pick);
+   }
+   active=-1;draw();
+  };
+  const rescan=async()=>{
+   scan.disabled=true;note.textContent="Looking for Frigate cameras…";
+   try{
+    groups=await this.h.callWS({type:"sentry_view/discover"});
+    found=groups.flatMap(g=>g.cameras);
+    note.textContent=found.length?found.length+" Frigate camera"+(found.length===1?"":"s")+" found."+(groups.length>1?" Choose cameras from one recorder.":""):"No Frigate cameras found. Check Frigate or choose a Home Assistant camera manually.";
+   }catch{groups=[];found=[];note.textContent="Frigate discovery unavailable. Try again or choose a camera manually."}
+   scan.disabled=false;draw();
+   if(active>=0)slots.children[active]?.scrollIntoView({block:"nearest"});
+  };
+  scan.onclick=rescan;draw();
   const site=block("Storage & charts");
   input(site,"Configured retention target in days",c,"retention_days");
   input(site,"Remember one still per camera in this browser after reload",c,"remember_stills",["true","false"]);
@@ -1723,21 +1800,22 @@ class SentryView extends SentryViewBase {
   const back=block("Phone, MQTT & notifications");
   input(back,"Companion app action",c,"phone",["",...Object.keys(this.h.services?.notify||{}).filter(k=>k.startsWith("mobile_app_")).map(k=>"notify."+k)]);
   input(back,"Start mode",c,"start_mode",["live","stills"]);
-  input(back,"Frigate MQTT prefix",c,"prefix");
+  const prefixField=input(back,"Frigate MQTT prefix",c,"prefix");
   const make=document.createElement("button");make.className="action primary";make.textContent="Save settings";
-  const result=document.createElement("div");f.append(make,result);
+  const result=document.createElement("div"),saveBar=document.createElement("div");
+  saveBar.className="cameraSave";saveBar.append(make,result);f.append(saveBar);rescan();
   make.onclick=async()=>{
    result.replaceChildren();
    try{
     const out=JSON.parse(JSON.stringify(c));
     for(const cam of out.cameras){
      if(!/^camera\.[a-z0-9_]+$/.test(cam.entity))throw Error("Choose each camera.");
-     delete cam.view;
+     delete cam.view;delete cam.switches;
      for(const k of kinds)if(!cam[k])delete cam[k];
     }
     out.remember_stills=String(out.remember_stills)==="true";out.still_seconds=limit(num(out.still_seconds)||10,5,300);
     out.retention_days=num(out.retention_days);out.apexcharts=String(out.apexcharts)==="true";
-    if(new Set(out.cameras.map(x=>x.entity)).size!==4)throw Error("Choose four distinct camera entities.");
+    if(new Set(out.cameras.map(x=>x.entity)).size!==4)throw Error("Choose different cameras.");
     make.disabled=true;
     await this.h.callWS({type:"sentry_view/save",settings:out,revision});
     this.q("dialog").close();

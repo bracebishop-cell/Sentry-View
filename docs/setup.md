@@ -15,11 +15,20 @@ Restart Home Assistant. No dashboard YAML, packages or manual resource registrat
 
 ## Connect your cameras
 
-1. Go to Settings → Devices & services → Add integration → Sentry View.
-2. Leave the optional JSON field blank to set up through the sidebar, or paste your private four-camera settings JSON.
-3. Open **Sentry View → Settings**. Select four different camera entities and enter each matching Frigate camera key. Display names can differ from keys.
-4. Check the MQTT prefix and Companion app notification action. Save once for all devices.
-5. Check all four tiles, a completed hour in Playback and fresh telemetry in System. Turn on phone alerts in Controls when ready. Test the live and clip links with a new detection.
+On a new installation, add Sentry View under **Settings → Devices & services**. Leave the optional JSON field blank for discovery. On upgrade, restart Home Assistant and open Sentry View. Keep your existing integration entry.
+
+If the four original placeholders are untouched and one Frigate recorder is available, Sentry View selects up to four enabled cameras. It skips Birdseye and matches Frigate keys, person and car sensors, camera switches and the MQTT prefix where available. Existing custom selections take priority.
+
+### Manage cameras
+
+Open **Sentry View → Settings** as an administrator.
+
+- Tap **Add camera** on an empty slot or **Replace camera** on an occupied one. Choose a camera by name. Use **Edit details** for manual mappings.
+- Tap **Remove** to clear a slot. It stays empty after a restart. Frigate keeps the camera and its recordings.
+- After adding cameras in Frigate, tap **Rescan Frigate**. Choose cameras individually or use **Fill empty slots** with a single recorder. With multiple recorders, choose cameras from the same recorder and check its MQTT prefix.
+- Tap **Save settings** to apply changes across devices.
+
+Check live video and playback. For optional alerts, select your Companion app action under **Phone, MQTT & notifications**, save and enable phone alerts in Controls.
 
 ## Reference
 

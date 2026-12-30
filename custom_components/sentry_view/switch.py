@@ -15,6 +15,8 @@ class Alerts(SentryEntity, SwitchEntity):
         return self.rt.alerts
 
     async def async_turn_on(self, **kwargs):
+        if not self.rt.cameras:
+            raise HomeAssistantError("Add a camera in Sentry View before enabling alerts.")
         phone = self.rt.cfg["phone"]
         if not phone or not self.hass.services.has_service(
             "notify", phone.split(".")[1]
