@@ -1,0 +1,15 @@
+{
+  "domain": "camera_system",
+  "name": "Camera System",
+  "after_dependencies": ["mqtt"],
+  "codeowners": ["@bracebishop-cell"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http", "panel_custom", "websocket_api"],
+  "documentation": "https://github.com/bracebishop-cell/Camera-System",
+  "integration_type": "service",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/bracebishop-cell/Camera-System/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "5.0.0"
+}

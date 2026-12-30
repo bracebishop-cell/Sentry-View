@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+*.zip
+*settings.json
+.ruff_cache/

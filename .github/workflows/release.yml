@@ -1,0 +1,31 @@
+name: Camera System release
+on:
+  push:
+    branches: [main]
+    paths: [custom_components/camera_system/manifest.json, .github/workflows/release.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: camera-system-release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and package
+        run: |
+          set -eu
+          version=$(jq -er .version custom_components/camera_system/manifest.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          grep -Fq "VERSION = \"$version\"" custom_components/camera_system/settings.py
+          node --check custom_components/camera_system/frontend/panel.js
+          python -m compileall -q custom_components
+          zip -qr "Camera-System-v$version.zip" custom_components README.md -x '*__pycache__*' '*.pyc'
+          sha256sum "Camera-System-v$version.zip" > "Camera-System-v$version.zip.sha256"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Publish version once
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v$VERSION" >/dev/null 2>&1; then exit 0; fi
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Camera System v$VERSION" --generate-notes "Camera-System-v$VERSION.zip" "Camera-System-v$VERSION.zip.sha256"
