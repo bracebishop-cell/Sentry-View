@@ -1,4 +1,4 @@
-// Sentry View 6.0.0 · Home Assistant
+// Sentry View 6.0.1 · Home Assistant
 // Sidebar integration. Dashboard configuration is stored in the Home Assistant config entry.
 (() => {
 "use strict";
@@ -422,7 +422,7 @@ header .mark{display:block;width:54px;height:54px;border:1px solid #364366;borde
 }
 @container(max-width:350px){.modes button{min-width:50px}}
 </style><div class="shell"><div class="frame">
-  <header><img class="mark" src="/sentry_view_static/icon.png?v=6.0.0" alt="">
+  <header><img class="mark" src="/sentry_view_static/icon.png?v=6.0.1" alt="">
    <div><h1>Sentry View</h1><div class="row sub"><i class="dot"></i><span id="count">Checking cameras…</span></div></div>
    <div class="clock"><div class="time"></div><div class="date"></div></div>
    <div class="tools"><div class="modes"><button data-mode="live">${icon("live")}Live</button><button data-mode="hls" title="Try direct HLS playback">HLS</button><button data-mode="stills">${icon("photo")}Stills</button></div>
@@ -1188,7 +1188,7 @@ class SentryView extends SentryViewBase {
     v?.error?"Media error "+v.error.code:"",t._caps?"Offered "+t._caps:"",t._statusHA,t._playError,t._reason].filter(Boolean).join(" · ");
    return '<p><strong>'+esc(this.name(i))+'</strong> · '+esc(state)+'</p><p>'+esc(details)+'</p><div class="wrap">'+button("focus:"+i,"Enlarge")+button("direct:"+i,"Open in Home Assistant")+'</div>';
   }).join("");
-  this.modal("Stream check · 6.0.0","<p>HLS bypasses WebRTC. Enlarging one camera keeps the other three running. Select All cameras to restore the grid. LIVE requires advancing video. A timestamped still is a backup image.</p>"+info);
+  this.modal("Stream check · 6.0.1","<p>HLS bypasses WebRTC. Enlarging one camera keeps the other three running. Select All cameras to restore the grid. LIVE requires advancing video. A timestamped still is a backup image.</p>"+info);
  }
  async startLive(t,id){
   t._hlsTried=true;t._native=false;t._track=null;

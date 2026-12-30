@@ -9,11 +9,15 @@ from .runtime import Runtime
 
 PLATFORMS = ["sensor", "binary_sensor", "switch"]
 URL = f"/sentry_view_static/panel-{VERSION}.js"
+ICON_URL = f"/sentry_view_static/icon-{VERSION}.js"
 
 
 async def async_setup(hass, config):
     await hass.http.async_register_static_paths(
         [
+            StaticPathConfig(
+                ICON_URL, str(Path(__file__).parent / "frontend" / "icon.js"), False
+            ),
             StaticPathConfig(
                 "/sentry_view_static/icon.png",
                 str(Path(__file__).parent / "brand" / "icon.png"),
@@ -35,12 +39,14 @@ async def async_setup_entry(hass, entry):
     hass.data[DOMAIN] = rt
     await rt.start()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    frontend.add_extra_js_url(hass, ICON_URL)
+    entry.async_on_unload(lambda: frontend.remove_extra_js_url(hass, ICON_URL))
     await panel_custom.async_register_panel(
         hass,
         PATH,
         "sentry-view-panel",
         sidebar_title="Sentry View",
-        sidebar_icon="mdi:eye-outline",
+        sidebar_icon="sentry-view:eye",
         module_url=URL,
     )
     return True

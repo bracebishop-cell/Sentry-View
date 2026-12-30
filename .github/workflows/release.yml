@@ -19,12 +19,14 @@ jobs:
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           grep -Fq "VERSION = \"$version\"" custom_components/sentry_view/settings.py
           test -s "releases/v$version.md"
-          test -s custom_components/sentry_view/brand/icon.png
+          python tests/branding.py
           python -m json.tool hacs.json >/dev/null
           python -m json.tool custom_components/sentry_view/manifest.json >/dev/null
           node --check custom_components/sentry_view/frontend/panel.js
+          node --check custom_components/sentry_view/frontend/icon.js
           python -m compileall -q custom_components
           zip -qr "Sentry-View-v$version.zip" custom_components README.md docs/setup.md docs/troubleshooting.md -x '*__pycache__*' '*.pyc'
+          python tests/branding.py "Sentry-View-v$version.zip"
           sha256sum "Sentry-View-v$version.zip" > "Sentry-View-v$version.zip.sha256"
           echo "VERSION=$version" >> "$GITHUB_ENV"
       - name: Publish version once

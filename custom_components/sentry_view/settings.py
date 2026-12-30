@@ -4,7 +4,7 @@ import re
 
 DOMAIN = "sentry_view"
 PATH = "sentry-view"
-VERSION = "6.0.0"
+VERSION = "6.0.1"
 SIGNAL = DOMAIN + "_update"
 
 
