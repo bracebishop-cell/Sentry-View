@@ -31,9 +31,9 @@ async def run():
         for reg in (area_registry, device_registry, entity_registry):
             await reg.async_get(h).async_load()
         try:
-            assert await setup.async_setup_component(h, "camera_system", {})
+            assert await setup.async_setup_component(h, "sentry_view", {})
             r = await h.config_entries.flow.async_init(
-                "camera_system",
+                "sentry_view",
                 context={"source": SOURCE_USER},
                 data={
                     "settings": json.dumps(
@@ -58,7 +58,7 @@ async def run():
             assert len(e.runtime_data.ids) == 5
             assert e.title == "Sentry View"
             original_ids = e.runtime_data.ids.copy()
-            h.config_entries.async_update_entry(e, title="Camera System")
+            assert all(v.split(".")[1].startswith("sentry_view_") for v in original_ids.values())
             from types import SimpleNamespace
             from homeassistant.core import callback
 
@@ -99,7 +99,7 @@ async def run():
             send("events", dict(type="end", after={**obj, "has_clip": True}))
             await h.async_block_till_done()
             assert len(delivered) == 1 and len(rt.events) == 1 and rt.events[0]["clip"]
-            assert delivered[0]["data"]["url"] == "/camera-system?wall_camera=0"
+            assert delivered[0]["data"]["url"] == "/sentry-view?camera=0"
             await rt.apply({**rt.cfg, "still_seconds": 22})
             assert h.states.get(rt.ids["events"]).attributes["revision"] == 1
             assert await h.config_entries.async_reload(e.entry_id)

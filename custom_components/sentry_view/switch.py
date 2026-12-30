@@ -1,13 +1,13 @@
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.exceptions import HomeAssistantError
-from .entity import WallEntity
+from .entity import SentryEntity
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
     async_add_entities([Alerts(entry.runtime_data, "alerts")])
 
 
-class Alerts(WallEntity, SwitchEntity):
+class Alerts(SentryEntity, SwitchEntity):
     _attr_icon = "mdi:bell"
 
     @property

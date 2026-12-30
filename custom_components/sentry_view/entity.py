@@ -3,7 +3,7 @@ from homeassistant.helpers.entity import Entity
 from .settings import SIGNAL, DOMAIN
 
 
-class WallEntity(Entity):
+class SentryEntity(Entity):
     _attr_should_poll = False
 
     def __init__(self, rt, key):
@@ -18,7 +18,7 @@ class WallEntity(Entity):
                 if key == "mqtt"
                 else "sensor"
             )
-            + ".camera_system_"
+            + ".sentry_view_"
             + key
         )
         self._attr_name = "Sentry View " + key.replace("_", " ").title()

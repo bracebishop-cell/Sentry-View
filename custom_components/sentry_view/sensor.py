@@ -3,7 +3,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
     SensorDeviceClass,
 )
-from .entity import WallEntity
+from .entity import SentryEntity
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -13,7 +13,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
     )
 
 
-class Events(WallEntity, SensorEntity):
+class Events(SentryEntity, SensorEntity):
     @property
     def native_value(self):
         return self.rt.events[0]["id"] if self.rt.events else "idle"
@@ -23,7 +23,7 @@ class Events(WallEntity, SensorEntity):
         return {"recent": self.rt.events, "revision": self.rt.revision}
 
 
-class Telemetry(WallEntity, SensorEntity):
+class Telemetry(SentryEntity, SensorEntity):
     _attr_native_unit_of_measurement = "s"
 
     @property
@@ -39,7 +39,7 @@ class Telemetry(WallEntity, SensorEntity):
         return {k: v for k, v in self.rt.stats.items() if k not in ("uptime", "_time")}
 
 
-class Disk(WallEntity, SensorEntity):
+class Disk(SentryEntity, SensorEntity):
     _attr_native_unit_of_measurement = "GB"
     _attr_device_class = SensorDeviceClass.DATA_SIZE
     _attr_state_class = SensorStateClass.MEASUREMENT

@@ -1,8 +1,8 @@
-// Sentry View 5.1.0 · Home Assistant
+// Sentry View 6.0.0 · Home Assistant
 // Sidebar integration. Dashboard configuration is stored in the Home Assistant config entry.
 (() => {
 "use strict";
-const tag="camera-system-wall";
+const tag="sentry-view-wall";
 if (customElements.get(tag)) return;
 /* hls.js light v1.6.13 · Apache 2.0 · see LICENSE files */
 const WallHls=(()=>{const module={exports:{}},exports=module.exports;
@@ -68,7 +68,7 @@ function links(config,id,h,ids){
   }
   return out;
 }
-class CameraWallBase extends HTMLElement{
+class SentryViewBase extends HTMLElement{
  constructor(){
   super();this.attachShadow({mode:"open"});
   this.q=s=>this.shadowRoot.querySelector(s);
@@ -422,14 +422,14 @@ header .mark{display:block;width:54px;height:54px;border:1px solid #364366;borde
 }
 @container(max-width:350px){.modes button{min-width:50px}}
 </style><div class="shell"><div class="frame">
-  <header><img class="mark" src="/camera_system_static/icon.png?v=5.1.0" alt="">
+  <header><img class="mark" src="/sentry_view_static/icon.png?v=6.0.0" alt="">
    <div><h1>Sentry View</h1><div class="row sub"><i class="dot"></i><span id="count">Checking cameras…</span></div></div>
    <div class="clock"><div class="time"></div><div class="date"></div></div>
    <div class="tools"><div class="modes"><button data-mode="live">${icon("live")}Live</button><button data-mode="hls" title="Try direct HLS playback">HLS</button><button data-mode="stills">${icon("photo")}Stills</button></div>
     <button class="square" id="setup" aria-label="Camera settings" title="Camera settings">${icon("settings")}</button>
     <button class="square" id="full" aria-label="Toggle fullscreen" title="Toggle fullscreen">${icon("full")}</button></div>
   </header><div class="pages"></div><div class="band"></div><div class="notice" hidden></div><div class="tools2"></div>
-  <div class="main"><section class="grid" aria-label="Camera wall">
+  <div class="main"><section class="grid" aria-label="Camera grid">
   ${this.cfg.cameras.map((c,i)=>`<article class="tile"><div class="feed" aria-hidden="true"></div><div class="frozen" hidden><img alt="Last available camera still"><b></b><time></time></div><div class="empty"></div>
    <button class="open"><div class="bar"><span class="flag"></span><span class="signal"></span><span class="expand">${icon("expand")}</span></div>
     <div class="line"><span class="name"><span class="num">${String(i+1).padStart(2,"0")}</span><span class="caption"></span></span><span class="record"></span></div>
@@ -907,7 +907,7 @@ class RecordingDesk {
  }
 }
 
-class SecurityWall extends CameraWallBase {
+class SentryView extends SentryViewBase {
 
  // One verified image per camera. Stale tiles never display live/recording badges.
  clearFrames(){
@@ -920,7 +920,7 @@ class SecurityWall extends CameraWallBase {
  async diskFrame(f,action,record){
   if(!f.user||!window.indexedDB||f.aborted)return;
   const db=await new Promise((resolve,reject)=>{
-   const req=indexedDB.open("security-wall-stills-v3",1);
+   const req=indexedDB.open("sentry-view-stills",1);
    req.onupgradeneeded=()=>req.result.createObjectStore("latest");
    req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
   });
@@ -1188,7 +1188,7 @@ class SecurityWall extends CameraWallBase {
     v?.error?"Media error "+v.error.code:"",t._caps?"Offered "+t._caps:"",t._statusHA,t._playError,t._reason].filter(Boolean).join(" · ");
    return '<p><strong>'+esc(this.name(i))+'</strong> · '+esc(state)+'</p><p>'+esc(details)+'</p><div class="wrap">'+button("focus:"+i,"Enlarge")+button("direct:"+i,"Open in Home Assistant")+'</div>';
   }).join("");
-  this.modal("Stream check · 5.1.0","<p>HLS bypasses WebRTC. Enlarging one camera keeps the other three running. Select All cameras to restore the grid. LIVE requires advancing video. A timestamped still is a backup image.</p>"+info);
+  this.modal("Stream check · 6.0.0","<p>HLS bypasses WebRTC. Enlarging one camera keeps the other three running. Select All cameras to restore the grid. LIVE requires advancing video. A timestamped still is a backup image.</p>"+info);
  }
  async startLive(t,id){
   t._hlsTried=true;t._native=false;t._track=null;
@@ -1338,7 +1338,7 @@ class SecurityWall extends CameraWallBase {
  checkRoute(){
   const key=location.search;
   if(key===this.seenRoute)return;this.seenRoute=key;
-  const p=new URLSearchParams(key),clip=p.get("wall_clip"),cam=p.get("wall_camera");
+  const p=new URLSearchParams(key),clip=p.get("clip"),cam=p.get("camera");
   if(clip&&validEvent(clip))this.media(clip);else if(cam!==null&&/^[0-3]$/.test(cam)&&Number(cam)<this.rows.length){this.mode="live";this.watch(Number(cam))}
  }
  update(force=false){
@@ -1690,7 +1690,7 @@ class SecurityWall extends CameraWallBase {
     out.retention_days=num(out.retention_days);out.apexcharts=String(out.apexcharts)==="true";
     if(new Set(out.cameras.map(x=>x.entity)).size!==4)throw Error("Choose four distinct camera entities.");
     make.disabled=true;
-    await this.h.callWS({type:"camera_system/save",settings:out,revision});
+    await this.h.callWS({type:"sentry_view/save",settings:out,revision});
     this.q("dialog").close();
     await this.panelHost.refresh();
    
@@ -1707,8 +1707,8 @@ class SecurityWall extends CameraWallBase {
 }
 
 
-customElements.define(tag,SecurityWall);
-class CameraPanel extends HTMLElement {
+customElements.define(tag,SentryView);
+class SentryViewPanel extends HTMLElement {
  constructor(){
   super();
   this.attachShadow({mode:"open"}).innerHTML=`<style>:host{display:block;height:100%;overflow:auto;background:#0b1019;color:white}#status{padding:24px}button{padding:10px}</style><div id="status">Connecting to Sentry View…</div>`;
@@ -1725,7 +1725,7 @@ class CameraPanel extends HTMLElement {
   this.busy=true;
   const status=this.shadowRoot.querySelector("#status");
   try{
-   const {settings,revision,ids}=await this.h.callWS({type:"camera_system/read"});
+   const {settings,revision,ids}=await this.h.callWS({type:"sentry_view/read"});
    if(!this.isConnected)return;
    this.connection=this.h.connection;
    if(this.wall&&revision===this.wall.revision&&JSON.stringify(ids)===this.ids)return;
@@ -1744,7 +1744,7 @@ class CameraPanel extends HTMLElement {
   }finally{this.busy=false}
  }
 }
-customElements.define("camera-system-panel",CameraPanel);
+customElements.define("sentry-view-panel",SentryViewPanel);
 })();
 
 /*

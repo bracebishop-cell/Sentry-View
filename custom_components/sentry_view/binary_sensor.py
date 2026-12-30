@@ -2,14 +2,14 @@ from homeassistant.components.binary_sensor import (
     BinarySensorEntity,
     BinarySensorDeviceClass,
 )
-from .entity import WallEntity
+from .entity import SentryEntity
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
     async_add_entities([Broker(entry.runtime_data, "mqtt")])
 
 
-class Broker(WallEntity, BinarySensorEntity):
+class Broker(SentryEntity, BinarySensorEntity):
     _attr_device_class = BinarySensorDeviceClass.CONNECTIVITY
 
     @property

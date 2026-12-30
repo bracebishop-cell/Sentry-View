@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Sentry View",
-        "description": "Paste the settings JSON to migrate four cameras, or leave blank and choose cameras in the sidebar. Phone alerts start off.",
+        "description": "Paste settings JSON to configure four cameras, or leave blank and choose cameras in the sidebar. Phone alerts start off.",
         "data": {
           "settings": "Settings JSON (optional)"
         }

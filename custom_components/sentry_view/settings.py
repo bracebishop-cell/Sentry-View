@@ -2,9 +2,9 @@
 
 import re
 
-DOMAIN = "camera_system"
-PATH = "camera-system"
-VERSION = "5.1.0"
+DOMAIN = "sentry_view"
+PATH = "sentry-view"
+VERSION = "6.0.0"
 SIGNAL = DOMAIN + "_update"
 
 

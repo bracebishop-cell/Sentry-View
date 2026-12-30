@@ -260,7 +260,7 @@ class Runtime:
         ):
             return
         eid = item["id"]
-        live = f"/{PATH}?wall_camera={list(self.cameras).index(item['cam'])}"
+        live = f"/{PATH}?camera={list(self.cameras).index(item['cam'])}"
         payload = dict(
             title=f"{item['kind'].title()} · {self.cameras[item['cam']]}",
             message=dt_util.now().strftime("%H:%M:%S"),
@@ -268,12 +268,12 @@ class Runtime:
                 image=f"/api/frigate/notifications/{eid}/thumbnail.jpg",
                 url=live,
                 clickAction=live,
-                tag=f"security-wall-{eid}",
+                tag=f"sentry-view-{eid}",
                 ttl=120,
                 actions=[
                     dict(action="URI", title="View live", uri=live),
                     dict(
-                        action="URI", title="Play clip", uri=f"/{PATH}?wall_clip={eid}"
+                        action="URI", title="Play clip", uri=f"/{PATH}?clip={eid}"
                     ),
                 ],
             ),

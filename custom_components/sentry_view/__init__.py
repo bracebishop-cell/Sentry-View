@@ -8,14 +8,14 @@ from .settings import DOMAIN, PATH, VERSION, validate
 from .runtime import Runtime
 
 PLATFORMS = ["sensor", "binary_sensor", "switch"]
-URL = f"/camera_system_static/panel-{VERSION}.js"
+URL = f"/sentry_view_static/panel-{VERSION}.js"
 
 
 async def async_setup(hass, config):
     await hass.http.async_register_static_paths(
         [
             StaticPathConfig(
-                "/camera_system_static/icon.png",
+                "/sentry_view_static/icon.png",
                 str(Path(__file__).parent / "brand" / "icon.png"),
                 False,
             ),
@@ -30,8 +30,6 @@ async def async_setup(hass, config):
 
 
 async def async_setup_entry(hass, entry):
-    if entry.title == "Camera System":
-        hass.config_entries.async_update_entry(entry, title="Sentry View")
     rt = Runtime(hass, entry)
     entry.runtime_data = rt
     hass.data[DOMAIN] = rt
@@ -40,7 +38,7 @@ async def async_setup_entry(hass, entry):
     await panel_custom.async_register_panel(
         hass,
         PATH,
-        "camera-system-panel",
+        "sentry-view-panel",
         sidebar_title="Sentry View",
         sidebar_icon="mdi:eye-outline",
         module_url=URL,
