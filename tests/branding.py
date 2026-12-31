@@ -20,7 +20,11 @@ for prefix in ("", "dark_"):
             path = f"brand/{prefix}{kind}{scale}.png"
             png = read(path)
             assert png.startswith(b"\x89PNG\r\n\x1a\n"), path
-            assert unpack(">II", png[16:24]) == (size, size), path
+            width, height = unpack(">II", png[16:24])
+            if kind == "icon":
+                assert (width, height) == (size, size), path
+            else:
+                assert width > height and height == (200 if scale else 100), path
             assert png.endswith(b"IEND\xaeB\x60\x82"), path
 for asset in ("icon.png", "logo.png"):
     assert read(asset) == read("brand/" + asset)

@@ -1,42 +1,108 @@
-name: Sentry View release
+name: Integration checks and release
 on:
   push:
     branches: [main]
-    paths: [custom_components/sentry_view/manifest.json, .github/workflows/release.yml]
+  pull_request:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Stable version to publish, including v
+        type: string
+        required: true
 permissions:
-  contents: write
-concurrency: sentry-view-release
+  contents: read
+
 jobs:
-  release:
+  hacs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate and package
+        with:
+          persist-credentials: false
+      - uses: hacs/action@main
+        with:
+          category: integration
+  hassfest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: home-assistant/actions/hassfest@master
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify integration and installation archive
         run: |
-          set -eu
+          set -euo pipefail
+          python tools/package.py
+          (cd dist && sha256sum -c *.sha256)
           version=$(jq -er .version custom_components/sentry_view/manifest.json)
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           grep -Fq "VERSION = \"$version\"" custom_components/sentry_view/settings.py
-          test -s "releases/v$version.md"
           python tests/branding.py
-          python -m json.tool hacs.json >/dev/null
-          python -m json.tool custom_components/sentry_view/manifest.json >/dev/null
+          python tests/branding.py dist/*.zip
           node --check custom_components/sentry_view/frontend/panel.js
           node --check custom_components/sentry_view/frontend/icon.js
-          python -m compileall -q custom_components
-          zip -qr "Sentry-View-v$version.zip" custom_components README.md docs/setup.md docs/troubleshooting.md -x '*__pycache__*' '*.pyc'
-          python tests/branding.py "Sentry-View-v$version.zip"
-          sha256sum "Sentry-View-v$version.zip" > "Sentry-View-v$version.zip.sha256"
-          echo "VERSION=$version" >> "$GITHUB_ENV"
-      - name: Publish version once
+  release:
+    needs: [checks, hacs, hassfest]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: stable-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Publish a new manifest version and verify the downloads
         env:
           GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          REQUESTED: ${{ inputs.tag }}
+        shell: bash
         run: |
-          if gh release view "v$VERSION" >/dev/null 2>&1; then exit 0; fi
-          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Sentry View v$VERSION" --notes-file "releases/v$VERSION.md" "Sentry-View-v$VERSION.zip" "Sentry-View-v$VERSION.zip.sha256"
-          mkdir verify
-          gh release download "v$VERSION" --dir verify
-          cd verify
-          sha256sum --check "Sentry-View-v$VERSION.zip.sha256"
-          unzip -tq "Sentry-View-v$VERSION.zip"
+          set -euo pipefail
+          manifest=custom_components/sentry_view/manifest.json
+          version=$(jq -er .version "$manifest")
+          tag="v$version"
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            old=$(git show "$BEFORE:$manifest" | jq -er .version)
+            if [[ "$old" == "$version" ]]; then
+              echo 'No version change'
+              exit 0
+            fi
+            test "$(printf '%s\n' "$old" "$version" | sort -V | tail -1)" = "$version"
+          else
+            test "$tag" = "$REQUESTED"
+          fi
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          for ref in "$version" "$tag"; do
+            if git show-ref --verify --quiet "refs/tags/$ref"; then
+              test "$(git rev-parse "$ref^{commit}")" = "$GITHUB_SHA"
+              test "$ref" = "$tag"
+            fi
+          done
+          python tools/package.py
+          (cd dist && sha256sum -c *.sha256)
+
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --target "$GITHUB_SHA" --latest \
+              --title "Sentry View $tag" --notes-file "releases/$tag.md" dist/*
+          fi
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
+          gh release view "$tag" --json isDraft,isPrerelease,url | jq -e 'select(.isDraft == false and .isPrerelease == false)'
+          gh release download "$tag" --dir verify
+          for file in dist/*; do cmp "$file" "verify/$(basename "$file")"; done
+          (cd verify && sha256sum -c *.sha256 && unzip -tq *.zip)

@@ -1,19 +1,20 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/bracebishop-cell/Sentry-View/main/custom_components/sentry_view/brand/icon.png" width="92" alt="Sentry View eye">
+<img src="https://raw.githubusercontent.com/bracebishop-cell/Sentry-View/main/custom_components/sentry_view/brand/icon.png" width="88" height="88" alt="Sentry View icon">
 
 # Sentry View
 
-**Watch four Frigate cameras and jump from a detection to the recorded clip in Home Assistant.**
+**Monitor four Frigate cameras and jump from a detection to its recording.**
 
-[![Release](https://img.shields.io/github/v/release/bracebishop-cell/Sentry-View?color=97a8ff&label=release)](https://github.com/bracebishop-cell/Sentry-View/releases/latest)
-[![Home Assistant](https://img.shields.io/badge/Home_Assistant-2025.12%2B-28a9df)](https://www.home-assistant.io/)
-[![Checks](https://github.com/bracebishop-cell/Sentry-View/actions/workflows/release.yml/badge.svg)](https://github.com/bracebishop-cell/Sentry-View/actions/workflows/release.yml)
+[![Latest release](https://img.shields.io/github/v/release/bracebishop-cell/Sentry-View?color=8179ed&label=release)](https://github.com/bracebishop-cell/Sentry-View/releases/latest)
+[![Home Assistant](https://img.shields.io/badge/Home_Assistant-2025.12%2B-168abb)](https://www.home-assistant.io/)
+[![Integration checks](https://github.com/bracebishop-cell/Sentry-View/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/bracebishop-cell/Sentry-View/actions/workflows/release.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-228666)](LICENSE)
 
 [![Install via Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=bracebishop-cell&repository=Sentry-View&category=integration)
 [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=bracebishop-cell&repository=Sentry-View&category=integration)
 
-[Quick start](#quick-start) · [Setup guide](docs/setup.md) · [Troubleshooting](docs/troubleshooting.md) · [Release notes](releases/v6.2.0.md)
+[Quick start](#quick-start) · [Setup](docs/setup.md) · [Updates](docs/updates.md) · [Troubleshooting](docs/troubleshooting.md) · [Releases](https://github.com/bracebishop-cell/Sentry-View/releases)
 
 </div>
 
@@ -45,8 +46,18 @@ Frigate stores the footage. The integration keeps up to 48 recent events in Home
 
 ## Development
 
-Changes to the version in the manifest on main trigger packaging and release verification. Keep settings.py, the manifest and release notes in sync.
+Changes to the version in the manifest on main trigger packaging and release verification. Keep settings.py, the panel version, the manifest and release notes in sync.
 
 ## Verification and credits
 
 Run python tests/smoke.py from the repository root in a Home Assistant Core 2025.12.5 development environment with the matching frontend and MQTT dependencies. This uses a temporary configuration, mock network adapters and simulated MQTT messages. Run node --check custom_components/sentry_view/frontend/panel.js for JavaScript syntax. The frontend includes hls.js light 1.6.13 with its Apache 2.0 notice and license text inside panel.js.
+
+## Installation and support
+
+For a manual install, open [Releases](https://github.com/bracebishop-cell/Sentry-View/releases) and follow the [installation and rollback guide](docs/updates.md). To register the repository manually, use `https://github.com/bracebishop-cell/Sentry-View` with category **Integration**.
+
+[Add Sentry View to Home Assistant](https://my.home-assistant.io/redirect/config_flow_start/?domain=sentry_view) · [Report a problem](https://github.com/bracebishop-cell/Sentry-View/issues/new/choose) · [Development checks](AGENTS.md)
+
+## License
+
+[MIT](LICENSE) covers the original project code. Third-party components retain their own licences.
