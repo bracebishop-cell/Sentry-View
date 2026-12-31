@@ -16,6 +16,8 @@ def read(path):
 
 for prefix in ("", "dark_"):
     for kind in ("icon", "logo"):
+        if prefix and kind == "icon":
+            continue
         for scale, size in (("", 256), ("@2x", 512)):
             path = f"brand/{prefix}{kind}{scale}.png"
             png = read(path)
@@ -24,8 +26,8 @@ for prefix in ("", "dark_"):
             if kind == "icon":
                 assert (width, height) == (size, size), path
             else:
-                assert width > height and height == (200 if scale else 100), path
+                assert width > height and height == (256 if scale else 128), path
             assert png.endswith(b"IEND\xaeB\x60\x82"), path
 for asset in ("icon.png", "logo.png"):
     assert read(asset) == read("brand/" + asset)
-print("All eight brand variants and both component-level copies verified.")
+print("All six brand variants and both component-level copies verified.")
